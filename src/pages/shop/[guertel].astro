@@ -13,30 +13,37 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 <MainLayout title={product + " – Monika Stitch"}>
   <section class="mx-auto max-w-5xl px-4 py-12 text-white">
     <a href={base + "/shop#kyokushin-guertel"} class="text-[#C9A96E] hover:underline">← Zurück zu den Gürteln</a>
-    <div class="mt-6 grid gap-8 md:grid-cols-2 items-start">
-      <div>
-        <h1 class="font-heading text-4xl font-bold">{product}</h1>
-        <p class="mt-3 text-white/75">{budo ? "Gürtel mit bis zu zwei individuellen Sticktexten." : "Kyokushin-Gürtel mit Kanji-Stickerei und Mawashi-Germany-Label."}</p>
-        {budo && <figure class="mt-5 overflow-hidden rounded-2xl border border-white/10">
+    <div class="mt-6 grid items-center gap-6 md:grid-cols-2 md:gap-10">
+      <div class="order-2 md:order-1">
+        {budo && <figure class="overflow-hidden rounded-2xl border border-white/10">
           <img src={base + "/images/mawashi/budo-flach.jpg"} alt="Beispiel: flach ausgelegter schwarzer BUDO-Gürtel mit goldgesticktem Wunschtext und senkrecht gesticktem Namen Monika" class="w-full" />
           <figcaption class="px-4 py-2 text-sm text-white/75">Visualisierung einer Bestickung in Gold.</figcaption>
         </figure>}
-        {!budo && <img src={base + "/images/mawashi/etsy-label-komplett.jpg"} alt="Mawashi-Germany-Gürtel mit Kanji und Markenlabel" class="mt-5 w-full rounded-2xl" />}
+        {!budo && <img src={base + "/images/mawashi/etsy-label-komplett.jpg"} alt="Mawashi-Germany-Gürtel mit Kanji und Markenlabel" class="w-full rounded-2xl" />}
       </div>
-      <form id="product-order" novalidate data-email={business.email} data-product={product} data-budo={budo} class="grid gap-4 rounded-2xl border border-[#C9A96E]/30 bg-white/[0.04] p-6">
+      <div class="order-1 md:order-2">
+        <p class="text-sm font-semibold uppercase tracking-widest text-gold">Karategürtel</p>
+        <h1 class="mt-3 font-heading text-4xl font-bold">{product}</h1>
+        <p class="mt-3 text-white/75">{budo ? "Gürtel mit bis zu zwei individuellen Sticktexten." : "Kyokushin-Gürtel mit Kanji-Stickerei und Mawashi-Germany-Label."}</p>
+        <p class="mt-5 text-2xl font-semibold text-gold">{budo ? "Ab 10,00 €" : "21,99 €"}</p>
+        <p class="mt-1 text-sm text-white/75">Inkl. MwSt., zzgl. Versand · Vorkasse</p>
+        <a href="#product-order" class="mt-5 inline-flex min-h-11 items-center rounded-xl bg-gold px-5 py-3 font-semibold text-blue-950">Gürtel auswählen</a>
+      </div>
+    </div>
+    <form id="product-order" novalidate data-email={business.email} data-product={product} data-budo={budo} class="mx-auto mt-8 grid max-w-3xl scroll-mt-24 gap-4 rounded-2xl border border-gold/30 bg-white/[0.04] p-6 md:mt-12 md:p-8">
         <h2 class="font-heading text-2xl font-bold">Gürtel konfigurieren</h2>
         <p class="rounded-xl bg-blue-950/40 p-4 text-white">{budo ? "10,00 € Grundpreis plus 8,00 € je Sticktext. Die Preise enthalten die gesetzliche Umsatzsteuer. Versand kommt hinzu." : "21,99 € pro Gürtel, inklusive gesetzlicher Umsatzsteuer. Versand kommt hinzu."}</p>
         <h3 data-step-title tabindex="-1" class="font-heading text-xl font-bold">Schritt 1 von 3 · Gürtel auswählen</h3>
         <div data-panel="0">
           <div data-items class="grid gap-4"></div>
           <template>
-            <fieldset class="mb-3 grid gap-3 rounded-xl border border-white/15 p-3">
+            <fieldset class="mb-3 grid gap-3 rounded-xl border border-white/15 p-3 sm:grid-cols-3">
               <legend class="px-2 font-semibold"></legend>
         <label>Farbe<select name="Farbe" required><option value="" disabled selected>Bitte wählen</option>{["Weiß","Orange","Blau","Gelb","Grün","Braun"].map(c => <option>{c}</option>)}</select></label>
         <label>Länge<select name="Länge" required><option value="" disabled selected>Bitte wählen</option>{[200,220,240,260,280,300,320].map(n => <option>{n} cm</option>)}</select></label>
         <label>Stückzahl<input name="Stückzahl" type="number" min="1" max="999" value="1" required /></label>
-        {budo && <><label>Stick 1 (optional)<input name="Stick 1" maxlength="12" /></label><label>Stick 2 (optional)<input name="Stick 2" maxlength="12" /></label><p class="text-sm text-white/70">Je Sticktext bis zu 12 Zeichen.</p></>}
-              <button type="button" data-remove class="min-h-11 text-left text-gold underline">Position entfernen</button>
+        {budo && <div class="grid gap-3 sm:col-span-3 sm:grid-cols-2"><label>Stick 1 (optional)<input name="Stick 1" maxlength="12" /></label><label>Stick 2 (optional)<input name="Stick 2" maxlength="12" /></label><p class="text-sm text-white/70 sm:col-span-2">Je Sticktext bis zu 12 Zeichen.</p></div>}
+              <button type="button" data-remove class="min-h-11 text-left text-gold underline sm:col-span-3">Position entfernen</button>
             </fieldset>
           </template>
           <button type="button" data-add class="min-h-11 text-gold underline">+ Weiteren Gürtel hinzufügen</button>
@@ -63,8 +70,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
           <button type="submit" data-next class="min-h-11 rounded-xl bg-gold px-5 py-3 font-semibold text-blue-950">Weiter zu den Kontaktdaten</button>
           <button type="button" data-back hidden class="min-h-11 rounded-xl border border-white/30 px-5 py-3">Zurück</button>
         </div>
-      </form>
-    </div>
+    </form>
   </section>
 </MainLayout>
 <style>
