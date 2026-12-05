@@ -1,7 +1,6 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
-import ProductCard from "../components/ProductCard.astro";
-import { products, categories } from "../data/products";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
 <MainLayout title="Monika Stitch – Shop">
@@ -12,127 +11,50 @@ import { products, categories } from "../data/products";
         <p class="font-body text-sm uppercase tracking-[0.3em] text-[#C9A96E] mb-3">Handgemacht & Einzigartig</p>
         <h1 class="font-heading text-4xl sm:text-5xl text-white font-bold mb-4">Unser Shop</h1>
         <p class="font-body text-lg text-white/70 max-w-2xl mx-auto">
-          Entdecken Sie unsere handgefertigten Stickprodukte – jedes Stück ein Unikat.
+          Wählen Sie aus unseren aktuell angebotenen Produkten und gestalten Sie Ihre Personalisierung.
         </p>
+        <p class="mt-3 text-sm text-white/60">Alle Preise enthalten die gesetzliche Umsatzsteuer. Versandkosten kommen hinzu.</p>
       </div>
 
-      <!-- Category filter -->
-      <div class="flex flex-wrap items-center justify-center gap-3 mb-12">
-        <button
-          class="filter-btn active px-5 py-2.5 rounded-full font-body text-sm font-medium transition-all duration-300 cursor-pointer
-                 bg-gradient-to-r from-[#C9A96E] to-[#A88A4E] text-white shadow-[0_4px_10px_rgba(201,169,110,0.2)] border border-[#D9C49A]/30"
-          data-category="all"
-        >
-          Alle
-        </button>
-        {categories.map((cat) => (
-          <button
-            class="filter-btn px-5 py-2.5 rounded-full font-body text-sm font-medium transition-all duration-300 cursor-pointer
-                   bg-white/[0.02] backdrop-blur-sm text-white/70 border border-white/10 hover:border-[#C9A96E]/50 hover:text-[#C9A96E]"
-            data-category={cat}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
-
-      <!-- Product grid -->
-      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        {products.map((product) => (
-          <div class="product-item" data-category={product.category}>
-            <ProductCard
-              name={product.name}
-              price={product.price}
-              image={product.image}
-              category={product.category}
-              description={product.description}
-              stripePriceId={product.stripePriceId}
-            />
-          </div>
-        ))}
-      </div>
-
-      <!-- Success message for Stripe -->
-      <div id="payment-success" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#0f172a]/80 backdrop-blur-sm">
-        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-10 max-w-md mx-4 text-center shadow-2xl">
-          <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-[#C9A96E]/20 flex items-center justify-center border border-[#C9A96E]/30">
-            <svg class="w-8 h-8 text-sage" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-            </svg>
-          </div>
-          <h3 class="font-heading text-2xl text-white font-bold mb-2">Vielen Dank!</h3>
-          <p class="font-body text-white/70 mb-6">Ihre Bestellung wurde erfolgreich aufgegeben.</p>
-          <button id="close-success" class="px-6 py-3 bg-gradient-to-r from-[#C9A96E] to-[#A88A4E] shadow-[0_4px_10px_rgba(201,169,110,0.2)] text-white font-body font-medium rounded-full cursor-pointer hover:scale-105 transition-all duration-300 border border-[#D9C49A]/30">
-            Weiter stöbern
-          </button>
+      <section id="kyokushin-guertel" aria-labelledby="products-heading" class="scroll-mt-24">
+        <h2 id="products-heading" class="sr-only">Unsere Produkte</h2>
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
+            <img src={base + "/images/mawashi/etsy-label-komplett.jpg"} alt="Fünf Mawashi-Germany-Gürtel mit Kanji und Markenlabel" class="h-64 w-full bg-[#f7f5ef] object-contain" />
+            <div class="flex flex-1 flex-col items-start p-5">
+              <p class="text-sm text-[#C9A96E]">Unser eigenes Label</p>
+              <h3 class="mt-1 font-heading text-2xl font-bold text-white">MAWASHI GERMANY</h3>
+              <p class="mt-2 font-semibold text-white">21,99 € pro Gürtel</p>
+              <p class="mb-5 mt-2 text-white/75">Kyokushin-Gürtel mit Mawashi-Germany-Label und individueller Auswahl von Farbe, Länge und Stückzahl.</p>
+              <a href={base + "/shop/mawashi-germany"} class="mt-auto rounded-xl bg-[#C9A96E] px-4 py-2 font-semibold text-blue-950">Konfigurieren</a>
+            </div>
+          </article>
+          <article class="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
+            <figure class="relative">
+              <img src={base + "/images/mawashi/budo-flach.jpg"} alt="Beispiel: flach ausgelegter schwarzer BUDO-Gürtel mit goldgesticktem Wunschtext" class="h-64 w-full bg-[#f7f5ef] object-contain" />
+              <figcaption class="absolute bottom-2 right-2 rounded-md bg-blue-950 px-2 py-1 text-xs text-white">Visualisierung</figcaption>
+            </figure>
+            <div class="flex flex-1 flex-col items-start p-5">
+              <p class="text-sm text-[#C9A96E]">Individuell bestickbar</p>
+              <h3 class="mt-1 font-heading text-2xl font-bold text-white">BUDO-Gürtel</h3>
+              <p class="mt-2 font-semibold text-white">10,00 € Grundpreis · Sticktext je 8,00 €</p>
+              <p class="mb-5 mt-2 text-white/75">Wählen Sie Farbe, Länge und Stückzahl. Auf Wunsch mit bis zu zwei Sticktexten.</p>
+              <a href={base + "/shop/budo"} class="mt-auto rounded-xl bg-[#C9A96E] px-4 py-2 font-semibold text-blue-950">Konfigurieren</a>
+            </div>
+          </article>
+          <article class="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
+            <img src={base + "/images/stickereien/babydecke-name.png"} alt="Kuscheldecke mit personalisiertem Namen und liebevoller Stickerei" class="h-64 w-full bg-[#f7f5ef] object-contain" loading="lazy" />
+            <div class="flex flex-1 flex-col items-start p-5">
+              <p class="text-sm text-[#C9A96E]">Persönlich bestickt</p>
+              <h3 class="mt-1 font-heading text-2xl font-bold text-white">Kuscheldecke</h3>
+              <p class="mt-2 font-semibold text-white">39,99 € pro Decke</p>
+              <p class="mb-5 mt-2 text-white/75">Mit vollständigem Namen, Geburtsdatum und persönlichem Wunschtext.</p>
+              <a href={base + "/shop/kuscheldecke"} class="mt-auto rounded-xl bg-[#C9A96E] px-4 py-2 font-semibold text-blue-950">Konfigurieren</a>
+            </div>
+          </article>
         </div>
-      </div>
+      </section>
     </div>
   </section>
 </MainLayout>
 
-<script>
-  // Category filter
-  const filterBtns = document.querySelectorAll(".filter-btn");
-  const productItems = document.querySelectorAll(".product-item");
-
-  filterBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const category = btn.getAttribute("data-category");
-
-      filterBtns.forEach((b) => {
-        b.classList.remove("active", "bg-gradient-to-r", "from-[#C9A96E]", "to-[#A88A4E]", "text-white", "shadow-[0_4px_10px_rgba(201,169,110,0.2)]", "border-[#D9C49A]/30");
-        b.classList.add("bg-white/[0.02]", "backdrop-blur-sm", "text-white/70", "border", "border-white/10", "hover:border-[#C9A96E]/50", "hover:text-[#C9A96E]");
-      });
-      btn.classList.add("active", "bg-gradient-to-r", "from-[#C9A96E]", "to-[#A88A4E]", "text-white", "shadow-[0_4px_10px_rgba(201,169,110,0.2)]", "border-[#D9C49A]/30");
-      btn.classList.remove("bg-white/[0.02]", "backdrop-blur-sm", "text-white/70", "border-white/10", "hover:border-[#C9A96E]/50", "hover:text-[#C9A96E]");
-
-      productItems.forEach((item) => {
-        const el = item as HTMLElement;
-        if (category === "all" || el.dataset.category === category) {
-          el.style.display = "";
-          el.style.opacity = "0";
-          requestAnimationFrame(() => {
-            el.style.transition = "opacity 0.3s ease";
-            el.style.opacity = "1";
-          });
-        } else {
-          el.style.display = "none";
-        }
-      });
-    });
-  });
-
-  // Stripe checkout
-  const buyBtns = document.querySelectorAll(".stripe-buy-btn");
-  buyBtns.forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const priceId = btn.getAttribute("data-price-id");
-      if (!priceId || priceId.startsWith("price_PLACEHOLDER")) {
-        alert("Shop wird gerade eingerichtet. Bitte versuchen Sie es später erneut.");
-        return;
-      }
-
-      // @ts-ignore
-      const stripe = window.Stripe?.("pk_live_YOUR_STRIPE_KEY");
-      if (!stripe) return;
-
-      await stripe.redirectToCheckout({
-        lineItems: [{ price: priceId, quantity: 1 }],
-        mode: "payment",
-        successUrl: window.location.href + "?success=true",
-        cancelUrl: window.location.href,
-      });
-    });
-  });
-
-  // Success modal
-  if (window.location.search.includes("success=true")) {
-    document.getElementById("payment-success")?.classList.remove("hidden");
-    window.history.replaceState({}, "", window.location.pathname);
-  }
-
-  document.getElementById("close-success")?.addEventListener("click", () => {
-    document.getElementById("payment-success")?.classList.add("hidden");
-  });
-</script>

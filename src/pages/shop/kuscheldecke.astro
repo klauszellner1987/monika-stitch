@@ -1,0 +1,68 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+<MainLayout title="Kuscheldecke konfigurieren – Monika Stitch">
+  <section class="mx-auto max-w-5xl px-4 py-12 text-white">
+    <a href={base + "/shop"} class="text-[#C9A96E] hover:underline">← Zurück zum Shop</a>
+    <div class="mt-6 grid items-start gap-8 md:grid-cols-2">
+      <div>
+        <h1 class="font-heading text-4xl font-bold">Personalisierte Kuscheldecke</h1>
+        <p class="mt-3 text-white/75">Gestalten Sie Ihre Decke mit Namen, Geburtsdatum und einem persönlichen Wunschtext. Das Bild zeigt ein Beispiel. Preis 39,99 € pro Decke inklusive gesetzlicher Umsatzsteuer, zuzüglich Versandkosten.</p>
+        <img src={base + "/images/stickereien/babydecke-name.png"}
+          alt="Kuscheldecke mit personalisiertem Namen und liebevoller Stickerei"
+          class="mt-5 aspect-square w-full rounded-2xl bg-[#f7f5ef] object-contain" />
+      </div>
+      <form id="blanket-order" class="grid gap-4 rounded-2xl border border-[#C9A96E]/30 bg-white/[0.04] p-6">
+        <h2 class="font-heading text-2xl font-bold">Decke gestalten</h2>
+        <label>Vollständiger Name für die Stickerei<input name="Name für die Stickerei" maxlength="100" required /></label>
+        <label>Geburtsdatum<input name="Geburtsdatum" type="date" required /></label>
+        <label>Wunschtext (optional)<textarea name="Wunschtext" maxlength="160" rows="3"></textarea></label>
+        <label>Stückzahl<input name="Stückzahl" type="number" min="1" max="99" value="1" required /></label>
+        <p id="blanket-total" class="font-semibold text-[#C9A96E]" aria-live="polite">Zwischensumme (ohne Versand): 39,99 €</p>
+        <div class="border-t border-white/10 pt-4">
+          <h3 class="font-heading text-lg font-semibold">Ihre Kontaktdaten</h3>
+          <label class="mt-3">Vor- und Nachname<input name="Besteller" autocomplete="name" maxlength="100" required /></label>
+          <label>E-Mail-Adresse<input name="E-Mail" type="email" autocomplete="email" maxlength="254" required /></label>
+          <label>Telefon (optional)<input name="Telefon" type="tel" autocomplete="tel" maxlength="40" /></label>
+          <label>Straße und Hausnummer<input name="Straße und Hausnummer" autocomplete="street-address" maxlength="120" required /></label>
+          <div class="grid grid-cols-[minmax(5rem,1fr)_2fr] gap-3">
+            <label>PLZ<input name="PLZ" autocomplete="postal-code" maxlength="12" required /></label>
+            <label>Ort<input name="Ort" autocomplete="address-level2" maxlength="100" required /></label>
+          </div>
+          <label>Land<input name="Land" autocomplete="country-name" value="Deutschland" maxlength="80" required /></label>
+        </div>
+        <p class="text-sm text-white/70">Zahlung per Vorkasse. Preis, Versandkosten, Lieferzeit und Bankverbindung bestätigen wir per E-Mail. Bitte erst nach unserer Bestätigung bezahlen.</p>
+        <p class="text-xs text-white/60">Die Anfrage wird in Ihrem E-Mail-Programm vorbereitet und erst versendet, wenn Sie dort auf „Senden“ klicken.</p>
+        <button class="rounded-xl bg-[#C9A96E] px-5 py-3 font-semibold text-blue-950">Bestellanfrage per E-Mail öffnen</button>
+      </form>
+    </div>
+  </section>
+</MainLayout>
+<style>
+  label { display:block; margin-bottom:.8rem; color:white; font-size:.875rem; }
+  input,textarea { display:block; width:100%; margin-top:.35rem; padding:.65rem; border:1px solid #ffffff30; border-radius:.65rem; background:#14254a; color:white; }
+  input:focus-visible,textarea:focus-visible,button:focus-visible { outline:2px solid #C9A96E; outline-offset:2px; }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>("#blanket-order");
+  const totalOutput = document.querySelector("#blanket-total");
+  const currency = new Intl.NumberFormat("de-DE", {style:"currency",currency:"EUR"});
+  function updateTotal() {
+    const quantity = Number(form?.elements.namedItem("Stückzahl") && (form.elements.namedItem("Stückzahl") as HTMLInputElement).value);
+    if (totalOutput && Number.isInteger(quantity) && quantity > 0) totalOutput.textContent = "Zwischensumme (ohne Versand): " + currency.format(39.99 * quantity);
+  }
+  form?.addEventListener("input", updateTotal);
+  form?.addEventListener("change", updateTotal);
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const details = [...new FormData(form)]
+      .map(([key, value]) => [key, String(value).trim()])
+      .filter(([, value]) => value)
+      .map(([key, value]) => key + ": " + value);
+    const quantity = Number((form.elements.namedItem("Stückzahl") as HTMLInputElement).value);
+    const body = ["Guten Tag,", "", "ich möchte eine personalisierte Kuscheldecke anfragen:", ...details, "Zwischensumme (ohne Versand): " + currency.format(39.99 * quantity), "", "Zahlung: Vorkasse per Überweisung"].join("\n");
+    window.location.href = "mailto:emexya@t-online.de?subject=" + encodeURIComponent("Anfrage: personalisierte Kuscheldecke") + "&body=" + encodeURIComponent(body);
+  });
+</script>

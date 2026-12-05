@@ -1,0 +1,74 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+<MainLayout title="Mawashi Germany – unser Label | Monika Stitch">
+  <main>
+    <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-14 sm:pt-20 sm:pb-20">
+      <div class="grid lg:grid-cols-[0.85fr_1.15fr] gap-9 lg:gap-14 items-center">
+        <div class="max-w-xl">
+          <p class="font-body text-sm uppercase tracking-[0.28em] text-[#C9A96E] mb-4">Unser Label</p>
+          <div class="flex items-center gap-4 mb-6">
+            <img src={base + "/images/mawashi/guertellabel-vorlage.png"} alt="Mawashi Germany Gürtellabel" width="640" height="640" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover shrink-0" />
+            <h1 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-wide text-white">MAWASHI<br class="hidden sm:block" /> GERMANY</h1>
+          </div>
+          <p class="font-body text-lg sm:text-xl leading-relaxed text-white/80">Ein Label aus unserer Leidenschaft für Kyokushin – mit Gürteln, die wir sorgfältig auswählen und mit den gängigen Zeichen und individuellen Stickereien veredeln.</p>
+          <a href={base + "/shop#kyokushin-guertel"} class="inline-flex items-center gap-2 mt-7 font-semibold text-[#C9A96E] hover:text-white transition-colors">Gürtel im Shop ansehen <span aria-hidden="true">→</span></a>
+        </div>
+        <div>
+          <figure class="label-photo-frame m-0">
+            <img src={base + "/images/mawashi/etsy-label-komplett.jpg"} alt="Mawashi-Germany-Gürtel nebeneinander mit vollständigen Labels und Kanji-Stickerei" width="1600" height="1000" fetchpriority="high" class="block w-full h-auto rounded-xl" />
+          </figure>
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 mt-4">
+            <figure class="m-0 min-w-0">
+              <div class="label-thumb-frame aspect-[4/3] flex items-center justify-center">
+                <img src={base + "/images/mawashi/braun.jpg"} alt="Brauner Mawashi-Gürtel mit Stickerei" loading="lazy" class="w-full h-full object-contain rounded-md" />
+              </div>
+              <figcaption class="mt-2 text-center font-body text-xs sm:text-sm text-white/65">Gürtel im Detail</figcaption>
+            </figure>
+            <figure class="m-0 min-w-0">
+              <div class="label-thumb-frame aspect-[4/3] flex items-center justify-center">
+                <img src={base + "/images/mawashi/patch.jpg"} alt="Detail der Mawashi-Kanji-Stickerei" loading="lazy" class="w-full h-full object-contain rounded-md" />
+              </div>
+              <figcaption class="mt-2 text-center font-body text-xs sm:text-sm text-white/65">Stickerei</figcaption>
+            </figure>
+            <figure class="m-0 min-w-0">
+              <div class="label-thumb-frame aspect-[4/3] flex items-center justify-center">
+                <img src={base + "/images/mawashi/iko.jpg"} alt="Offen ausgelegte Gürtel mit IKO-Zeichen" loading="lazy" class="w-full h-full object-contain rounded-md" />
+              </div>
+              <figcaption class="mt-2 text-center font-body text-xs sm:text-sm text-white/65">IKO-Zeichen</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-t border-white/10">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 grid md:grid-cols-[1fr_auto] gap-8 md:gap-14 items-center">
+        <div class="max-w-2xl">
+          <p class="font-body text-sm uppercase tracking-[0.24em] text-[#C9A96E] mb-3">Wie die Idee entstand</p>
+          <h2 class="font-heading text-2xl sm:text-3xl font-bold text-white mb-4">Aus dem Dojo heraus gedacht.</h2>
+          <p class="font-body leading-relaxed text-white/75">Mein Mann trainiert seit vielen Jahren Kyokushin und leitet sein eigenes Dojo. Bei der Suche nach passenden Gürteln hat er erlebt, wie schwer es ist, gute Qualität mit sauber ausgeführter Stickerei zu finden.</p>
+          <p class="font-body leading-relaxed text-white/75 mt-3">Aus diesem Wunsch entstand Mawashi Germany: Gürtel, die wir mit Sorgfalt und Respekt vor der Kampfkunst veredeln.</p>
+        </div>
+        <img src={base + "/images/mawashi/guertellabel-vorlage.png"} alt="Nahaufnahme des blauen Mawashi-Germany-Labels" width="640" height="640" loading="lazy" class="w-28 h-28 sm:w-36 sm:h-36 rounded-full object-cover opacity-90" />
+      </div>
+    </section>
+  </main>
+  <style>
+    .label-photo-frame {
+      overflow: hidden;
+      border: 1px solid rgb(255 255 255 / 14%);
+      border-radius: 1.8rem;
+      background: #f3eee5;
+      box-shadow: 0 28px 70px rgb(0 0 0 / 24%);
+    }
+    .label-thumb-frame {
+      overflow: hidden;
+      border: 1px solid rgb(255 255 255 / 14%);
+      border-radius: 0.9rem;
+      background: #f3eee5;
+      box-shadow: 0 10px 26px rgb(0 0 0 / 14%);
+    }
+  </style>
+</MainLayout>

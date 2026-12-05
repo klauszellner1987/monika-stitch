@@ -1,0 +1,100 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+export function getStaticPaths() {
+  return [
+    {params:{guertel:"mawashi-germany"},props:{product:"MAWASHI GERMANY",budo:false}},
+    {params:{guertel:"budo"},props:{product:"BUDO-Gürtel",budo:true}},
+  ];
+}
+const { product, budo } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+<MainLayout title={product + " – Monika Stitch"}>
+  <section class="mx-auto max-w-5xl px-4 py-12 text-white">
+    <a href={base + "/shop#kyokushin-guertel"} class="text-[#C9A96E] hover:underline">← Zurück zu den Gürteln</a>
+    <div class="mt-6 grid gap-8 md:grid-cols-2 items-start">
+      <div>
+        <h1 class="font-heading text-4xl font-bold">{product}</h1>
+        <p class="mt-3 text-white/75">{budo ? "Gürtel mit bis zu zwei individuellen Sticktexten." : "Kyokushin-Gürtel mit Kanji-Stickerei und Mawashi-Germany-Label."}</p>
+        {budo && <figure class="mt-5 overflow-hidden rounded-2xl border border-white/10">
+          <img src={base + "/images/mawashi/budo-flach.jpg"} alt="Beispiel: flach ausgelegter schwarzer BUDO-Gürtel mit goldgesticktem Wunschtext und senkrecht gesticktem Namen Monika" class="w-full" />
+          <figcaption class="px-4 py-2 text-sm text-white/75">Visualisierung einer Bestickung in Gold.</figcaption>
+        </figure>}
+        {!budo && <img src={base + "/images/mawashi/etsy-label-komplett.jpg"} alt="Mawashi-Germany-Gürtel mit Kanji und Markenlabel" class="mt-5 w-full rounded-2xl" />}
+      </div>
+      <form id="product-order" data-product={product} data-budo={budo} class="grid gap-4 rounded-2xl border border-[#C9A96E]/30 bg-white/[0.04] p-6">
+        <h2 class="font-heading text-2xl font-bold">Gürtel konfigurieren</h2>
+        <p class="rounded-xl bg-blue-950/40 p-4 text-white">{budo ? "10,00 € Grundpreis plus 8,00 € je Sticktext. Die Preise enthalten die gesetzliche Umsatzsteuer. Versand kommt hinzu." : "21,99 € pro Gürtel, inklusive gesetzlicher Umsatzsteuer. Versand kommt hinzu."}</p>
+        <label>Farbe<select name="Farbe" required><option value="" disabled selected>Bitte wählen</option>{["Weiß","Orange","Blau","Gelb","Grün","Braun"].map(c => <option>{c}</option>)}</select></label>
+        <label>Länge<select name="Länge" required><option value="" disabled selected>Bitte wählen</option>{[200,220,240,260,280,300,320].map(n => <option>{n} cm</option>)}</select></label>
+        <label>Stückzahl<input name="Stückzahl" type="number" min="1" max="999" value="1" required /></label>
+        {budo && <><label>Stick 1 (optional)<input name="Stick 1" maxlength="12" /></label><label>Stick 2 (optional)<input name="Stick 2" maxlength="12" /></label><p class="text-sm text-white/70">Je Sticktext bis zu 12 Zeichen.</p></>}
+        <p id="product-total" class="font-semibold text-[#C9A96E]" aria-live="polite"></p>
+        <div class="rounded-xl border border-white/10 bg-blue-950/40 p-4">
+          <strong>Zahlung per Vorkasse</strong>
+          <p class="mt-1 text-sm text-white/75">Die Bankverbindung und den endgültigen Gesamtbetrag erhalten Sie mit unserer Bestätigung.</p>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-blue-950/40 p-4">
+          <strong>Versand innerhalb Deutschlands</strong>
+          <p id="shipping-estimate" class="mt-1 text-[#C9A96E]" aria-live="polite"></p>
+          <p class="mt-2 text-sm text-white/75">DHL-Richtwert bei Standardmaßen: 300 g je Gürtel plus geschätzte 250 g Verpackung. Den verbindlichen Gesamtbetrag bestätigen wir nach Prüfung der Anfrage.</p>
+        </div>
+        <label>Vor- und Nachname<input name="Name" autocomplete="name" maxlength="100" required /></label>
+        <label>E-Mail-Adresse<input name="E-Mail" type="email" autocomplete="email" maxlength="254" required /></label>
+        <label>Telefon (optional)<input name="Telefon" type="tel" autocomplete="tel" maxlength="40" /></label>
+        <label>Straße und Hausnummer<input name="Straße und Hausnummer" autocomplete="street-address" maxlength="120" required /></label>
+        <div class="grid grid-cols-[minmax(5rem,1fr)_2fr] gap-3">
+          <label>PLZ<input name="PLZ" autocomplete="postal-code" maxlength="12" required /></label>
+          <label>Ort<input name="Ort" autocomplete="address-level2" maxlength="100" required /></label>
+        </div>
+        <label>Land<input name="Land" autocomplete="country-name" value="Deutschland" maxlength="80" required /></label>
+        <p class="text-sm text-white/75">Die unverbindliche Bestellanfrage öffnet sich in Ihrem E-Mail-Programm. Wir bestätigen Preis, Versand und Zahlungsinformationen per E-Mail. Bitte erst nach unserer Bestätigung bezahlen.</p>
+        <button class="rounded-xl bg-[#C9A96E] px-5 py-3 font-semibold text-blue-950">Bestellanfrage per E-Mail öffnen</button>
+      </form>
+    </div>
+  </section>
+</MainLayout>
+<style>
+  input,select { display:block; width:100%; margin-top:.35rem; padding:.65rem; border:1px solid #ffffff30; border-radius:.65rem; background:#14254a; color:white; }
+</style>
+<script>
+  import { estimateShipping } from "../../data/beltShipping.mjs";
+  const form = document.querySelector<HTMLFormElement>("#product-order");
+  const output = document.querySelector("#shipping-estimate");
+  const totalOutput = document.querySelector("#product-total");
+  const currency = new Intl.NumberFormat("de-DE", {style:"currency",currency:"EUR"});
+  function productTotal() {
+    if (!form) return 0;
+    const fields = new FormData(form);
+    const quantity = Number(fields.get("Stückzahl"));
+    const unit = form.dataset.budo === "true"
+      ? 10 + (String(fields.get("Stick 1") ?? "").trim() ? 8 : 0) + (String(fields.get("Stick 2") ?? "").trim() ? 8 : 0)
+      : 21.99;
+    return Number.isInteger(quantity) && quantity > 0 ? unit * quantity : 0;
+  }
+  function updateProductTotal() {
+    if (totalOutput) totalOutput.textContent = "Zwischensumme (ohne Versand): " + currency.format(productTotal());
+  }
+  function shippingText() {
+    if (!form) return "";
+    const fields = new FormData(form);
+    const estimate = estimateShipping(Number(fields.get("Stückzahl")), "Vorkasse");
+    if (!estimate) return "Bitte eine gültige Stückzahl eingeben.";
+    if (estimate.cents === null) return "Versandkosten für mehrere Pakete auf Anfrage.";
+    return "Voraussichtlich " + new Intl.NumberFormat("de-DE", {style:"currency",currency:"EUR"}).format(estimate.cents / 100);
+  }
+  function updateShipping() { if (output) output.textContent = shippingText(); }
+  form?.addEventListener("input", updateShipping);
+  form?.addEventListener("change", updateShipping);
+  form?.addEventListener("input", updateProductTotal);
+  form?.addEventListener("change", updateProductTotal);
+  updateShipping();
+  updateProductTotal();
+  form?.addEventListener("submit", event => {
+    event.preventDefault();
+    const product = form.dataset.product;
+    const details = [...new FormData(form)].map(([key,value]) => [key,String(value).trim()]).filter(([,value]) => value).map(([key,value]) => key + ": " + value);
+    const body = ["Guten Tag,", "", "Ich möchte folgenden Gürtel anfragen: " + product, ...details, "Zwischensumme (ohne Versand): " + currency.format(productTotal()), "Zahlungsart: Vorkasse per Überweisung", "DHL-Versand (Deutschland): " + shippingText()].join("\n");
+    window.location.href = "mailto:emexya@t-online.de?subject=" + encodeURIComponent("Bestellanfrage – " + product) + "&body=" + encodeURIComponent(body);
+  });
+</script>

@@ -1,4 +1,5 @@
 ---
+import { business } from "../data/business";
 import MainLayout from "../layouts/MainLayout.astro";
 ---
 
@@ -9,11 +10,11 @@ import MainLayout from "../layouts/MainLayout.astro";
 
       <div class="space-y-8 font-body text-white/70 leading-relaxed">
         <div>
-          <h2 class="font-heading text-xl text-white font-semibold mb-3">Angaben gemäß § 5 TMG</h2>
+          <h2 class="font-heading text-xl text-white font-semibold mb-3">Angaben gemäß § 5 DDG</h2>
           <p>
-            Monika Stitch<br />
-            Musterstraße 1<br />
-            12345 Musterstadt<br />
+            {business.name} · {business.owner}<br />
+            {business.street}<br />
+            {business.city}<br />
             Deutschland
           </p>
         </div>
@@ -21,8 +22,8 @@ import MainLayout from "../layouts/MainLayout.astro";
         <div>
           <h2 class="font-heading text-xl text-white font-semibold mb-3">Kontakt</h2>
           <p>
-            Telefon: +49 123 456 7890<br />
-            E-Mail: info@monika-stitch.de
+            E-Mail: <a href={`mailto:${business.email}`} class="text-gold hover:underline">{business.email}</a>
+            <br /><a href="https://wa.me/491794266246" rel="noreferrer" class="text-gold hover:underline">WhatsApp: +49 179 4266246</a>
           </p>
         </div>
 
@@ -30,32 +31,10 @@ import MainLayout from "../layouts/MainLayout.astro";
           <h2 class="font-heading text-xl text-white font-semibold mb-3">Umsatzsteuer-ID</h2>
           <p>
             Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz:<br />
-            DE XXX XXX XXX
+            {business.vatId}
           </p>
         </div>
 
-        <div>
-          <h2 class="font-heading text-xl text-white font-semibold mb-3">Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV</h2>
-          <p>
-            Monika Stitch<br />
-            Musterstraße 1<br />
-            12345 Musterstadt
-          </p>
-        </div>
-
-        <div>
-          <h2 class="font-heading text-xl text-white font-semibold mb-3">Haftungsausschluss</h2>
-          <h3 class="font-body text-base text-white font-medium mb-2">Haftung für Inhalte</h3>
-          <p class="mb-4">
-            Die Inhalte unserer Seiten wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit
-            und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen.
-          </p>
-          <h3 class="font-body text-base text-white font-medium mb-2">Haftung für Links</h3>
-          <p>
-            Unser Angebot enthält Links zu externen Webseiten Dritter, auf deren Inhalte wir keinen Einfluss haben.
-            Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter verantwortlich.
-          </p>
-        </div>
       </div>
     </div>
   </section>

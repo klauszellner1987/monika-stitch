@@ -6,6 +6,7 @@ const navLinks = [
   { label: "Startseite", href: `${base}home` },
   { label: "Shop", href: `${base}shop` },
   { label: "Stickanfrage", href: `${base}stickanfrage` },
+  { label: "Unser Label", href: `${base}unser-label` },
   { label: "Über uns", href: `${base}ueber-uns` },
 ];
 ---
@@ -14,7 +15,7 @@ const navLinks = [
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex items-center justify-between h-16 sm:h-20">
       <a href={`${base}home`} class="flex items-center group">
-        <img src={`${base}images/logo.svg`} alt="Monika Stitch" class="h-10 sm:h-12 w-auto transition-transform duration-300 group-hover:scale-105" />
+        <img src={`${base}images/logo.svg`} alt="Monika Stitch" class="h-11 sm:h-14 md:h-16 w-auto transition-transform duration-300 group-hover:scale-[1.02]" />
       </a>
 
       <!-- Desktop navigation -->
@@ -44,7 +45,7 @@ const navLinks = [
       </div>
 
       <!-- Mobile menu button -->
-      <button id="mobile-menu-btn" class="md:hidden p-2 text-white/80 hover:text-gold transition-colors" aria-label="Menü öffnen">
+      <button id="mobile-menu-btn" class="md:hidden p-2 text-white/80 hover:text-gold transition-colors" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu">
         <svg id="menu-icon" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
         </svg>
@@ -104,5 +105,7 @@ const navLinks = [
     menu?.classList.toggle("hidden");
     menuIcon?.classList.toggle("hidden");
     closeIcon?.classList.toggle("hidden");
+    btn.setAttribute("aria-expanded", String(!isOpen));
+    btn.setAttribute("aria-label", isOpen ? "Menü öffnen" : "Menü schließen");
   });
 </script>
