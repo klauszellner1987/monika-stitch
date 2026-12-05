@@ -1,4 +1,5 @@
 ---
+import { business } from "../../data/business";
 import MainLayout from "../../layouts/MainLayout.astro";
 export function getStaticPaths() {
   return [
@@ -22,23 +23,25 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
         </figure>}
         {!budo && <img src={base + "/images/mawashi/etsy-label-komplett.jpg"} alt="Mawashi-Germany-Gürtel mit Kanji und Markenlabel" class="mt-5 w-full rounded-2xl" />}
       </div>
-      <form id="product-order" data-product={product} data-budo={budo} class="grid gap-4 rounded-2xl border border-[#C9A96E]/30 bg-white/[0.04] p-6">
+      <form id="product-order" novalidate data-email={business.email} data-product={product} data-budo={budo} class="grid gap-4 rounded-2xl border border-[#C9A96E]/30 bg-white/[0.04] p-6">
         <h2 class="font-heading text-2xl font-bold">Gürtel konfigurieren</h2>
         <p class="rounded-xl bg-blue-950/40 p-4 text-white">{budo ? "10,00 € Grundpreis plus 8,00 € je Sticktext. Die Preise enthalten die gesetzliche Umsatzsteuer. Versand kommt hinzu." : "21,99 € pro Gürtel, inklusive gesetzlicher Umsatzsteuer. Versand kommt hinzu."}</p>
+        <h3 data-step-title tabindex="-1" class="font-heading text-xl font-bold">Schritt 1 von 3 · Gürtel auswählen</h3>
+        <div data-panel="0">
+          <div data-items class="grid gap-4"></div>
+          <template>
+            <fieldset class="mb-3 grid gap-3 rounded-xl border border-white/15 p-3">
+              <legend class="px-2 font-semibold"></legend>
         <label>Farbe<select name="Farbe" required><option value="" disabled selected>Bitte wählen</option>{["Weiß","Orange","Blau","Gelb","Grün","Braun"].map(c => <option>{c}</option>)}</select></label>
         <label>Länge<select name="Länge" required><option value="" disabled selected>Bitte wählen</option>{[200,220,240,260,280,300,320].map(n => <option>{n} cm</option>)}</select></label>
         <label>Stückzahl<input name="Stückzahl" type="number" min="1" max="999" value="1" required /></label>
         {budo && <><label>Stick 1 (optional)<input name="Stick 1" maxlength="12" /></label><label>Stick 2 (optional)<input name="Stick 2" maxlength="12" /></label><p class="text-sm text-white/70">Je Sticktext bis zu 12 Zeichen.</p></>}
-        <p id="product-total" class="font-semibold text-[#C9A96E]" aria-live="polite"></p>
-        <div class="rounded-xl border border-white/10 bg-blue-950/40 p-4">
-          <strong>Zahlung per Vorkasse</strong>
-          <p class="mt-1 text-sm text-white/75">Die Bankverbindung und den endgültigen Gesamtbetrag erhalten Sie mit unserer Bestätigung.</p>
+              <button type="button" data-remove class="min-h-11 text-left text-gold underline">Position entfernen</button>
+            </fieldset>
+          </template>
+          <button type="button" data-add class="min-h-11 text-gold underline">+ Weiteren Gürtel hinzufügen</button>
         </div>
-        <div class="rounded-xl border border-white/10 bg-blue-950/40 p-4">
-          <strong>Versand innerhalb Deutschlands</strong>
-          <p id="shipping-estimate" class="mt-1 text-[#C9A96E]" aria-live="polite"></p>
-          <p class="mt-2 text-sm text-white/75">DHL-Richtwert bei Standardmaßen: 300 g je Gürtel plus geschätzte 250 g Verpackung. Den verbindlichen Gesamtbetrag bestätigen wir nach Prüfung der Anfrage.</p>
-        </div>
+        <div data-panel="1" hidden class="space-y-3">
         <label>Vor- und Nachname<input name="Name" autocomplete="name" maxlength="100" required /></label>
         <label>E-Mail-Adresse<input name="E-Mail" type="email" autocomplete="email" maxlength="254" required /></label>
         <label>Telefon (optional)<input name="Telefon" type="tel" autocomplete="tel" maxlength="40" /></label>
@@ -48,8 +51,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
           <label>Ort<input name="Ort" autocomplete="address-level2" maxlength="100" required /></label>
         </div>
         <label>Land<input name="Land" autocomplete="country-name" value="Deutschland" maxlength="80" required /></label>
-        <p class="text-sm text-white/75">Die unverbindliche Bestellanfrage öffnet sich in Ihrem E-Mail-Programm. Wir bestätigen Preis, Versand und Zahlungsinformationen per E-Mail. Bitte erst nach unserer Bestätigung bezahlen.</p>
-        <button class="rounded-xl bg-[#C9A96E] px-5 py-3 font-semibold text-blue-950">Bestellanfrage per E-Mail öffnen</button>
+        </div>
+        <div data-panel="2" hidden class="space-y-3">
+          <ul data-review class="space-y-2 break-words"></ul>
+          <p data-contact class="whitespace-pre-line break-words text-sm text-white/75"></p>
+          <p id="product-total" class="font-semibold text-gold"></p>
+          <p id="shipping-estimate" class="text-gold"></p>
+          <p class="text-sm text-white/75">Die unverbindliche Anfrage öffnet Ihr E-Mail-Programm. Wir bestätigen Preis, Versand und die Angaben zur Vorkasse per E-Mail.</p>
+        </div>
+        <div class="grid gap-2 sm:flex sm:flex-wrap">
+          <button type="submit" data-next class="min-h-11 rounded-xl bg-gold px-5 py-3 font-semibold text-blue-950">Weiter zu den Kontaktdaten</button>
+          <button type="button" data-back hidden class="min-h-11 rounded-xl border border-white/30 px-5 py-3">Zurück</button>
+        </div>
       </form>
     </div>
   </section>
@@ -59,42 +72,112 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 </style>
 <script>
   import { estimateShipping } from "../../data/beltShipping.mjs";
+
   const form = document.querySelector<HTMLFormElement>("#product-order");
-  const output = document.querySelector("#shipping-estimate");
-  const totalOutput = document.querySelector("#product-total");
-  const currency = new Intl.NumberFormat("de-DE", {style:"currency",currency:"EUR"});
-  function productTotal() {
-    if (!form) return 0;
-    const fields = new FormData(form);
-    const quantity = Number(fields.get("Stückzahl"));
-    const unit = form.dataset.budo === "true"
-      ? 10 + (String(fields.get("Stick 1") ?? "").trim() ? 8 : 0) + (String(fields.get("Stick 2") ?? "").trim() ? 8 : 0)
-      : 21.99;
-    return Number.isInteger(quantity) && quantity > 0 ? unit * quantity : 0;
+  if (form) {
+    const items = form.querySelector<HTMLElement>("[data-items]")!;
+    const template = form.querySelector<HTMLTemplateElement>("template")!;
+    const panels = [...form.querySelectorAll<HTMLElement>("[data-panel]")];
+    const heading = form.querySelector<HTMLElement>("[data-step-title]")!;
+    const next = form.querySelector<HTMLButtonElement>("[data-next]")!;
+    const back = form.querySelector<HTMLButtonElement>("[data-back]")!;
+    const currency = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+    const steps = ["Gürtel auswählen", "Kontaktdaten", "Anfrage prüfen"];
+    const actions = ["Weiter zu den Kontaktdaten", "Weiter zur Übersicht", "Bestellanfrage per E-Mail öffnen"];
+    let step = 0;
+
+    function fields(scope: HTMLElement) {
+      return [...scope.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")];
+    }
+
+    function positions() {
+      return [...items.querySelectorAll<HTMLFieldSetElement>("fieldset")];
+    }
+
+    function refreshPositions() {
+      const rows = positions();
+      rows.forEach((row, index) => {
+        row.querySelector("legend")!.textContent = "Gürtelposition " + (index + 1);
+        row.querySelector<HTMLButtonElement>("[data-remove]")!.hidden = rows.length === 1;
+      });
+    }
+
+    function addPosition(focus: boolean) {
+      const row = template.content.firstElementChild!.cloneNode(true) as HTMLFieldSetElement;
+      items.append(row);
+      row.querySelector("[data-remove]")!.addEventListener("click", () => {
+        if (positions().length === 1) return;
+        const target = row.nextElementSibling || row.previousElementSibling;
+        row.remove();
+        refreshPositions();
+        target?.querySelector("select")?.focus();
+      });
+      refreshPositions();
+      if (focus) row.querySelector("select")?.focus();
+    }
+
+    function read(scope: HTMLElement) {
+      return Object.fromEntries(fields(scope).map(field => [field.name, field.value.trim()]));
+    }
+
+    function summary() {
+      let count = 0;
+      let cents = 0;
+      const lines = positions().map((row, index) => {
+        const data = read(row);
+        const quantity = Number(data["Stückzahl"]);
+        const extras = ["Stick 1", "Stick 2"].filter(key => data[key]);
+        const unit = form!.dataset.budo === "true" ? 1000 + extras.length * 800 : 2199;
+        count += quantity;
+        cents += unit * quantity;
+        const description = [quantity + " × " + data.Farbe + ", " + data["Länge"],
+          ...extras.map(key => key + ": " + data[key])].join(" · ");
+        return (index + 1) + ". " + description + " · " + currency.format(unit * quantity / 100);
+      });
+      const contact = read(panels[1]);
+      const details = Object.entries(contact).filter(([, value]) => value).map(([key, value]) => key + ": " + value);
+      const estimate = estimateShipping(count, "Vorkasse");
+      const shipping = /^(deutschland|germany|de)$/i.test(contact.Land)
+        ? estimate?.cents != null ? "DHL Deutschland (Richtwert): " + currency.format(estimate.cents / 100)
+          : "Versandkosten für mehrere Pakete auf Anfrage."
+        : "Versand nach " + contact.Land + " auf Anfrage.";
+      const subtotal = "Zwischensumme für " + count + " Gürtel: " + currency.format(cents / 100);
+      return { lines, details, shipping, subtotal };
+    }
+
+    function showStep() {
+      panels.forEach((panel, index) => { panel.hidden = index !== step; });
+      heading.textContent = "Schritt " + (step + 1) + " von 3 · " + steps[step];
+      next.textContent = actions[step];
+      back.hidden = step === 0;
+      if (step === 2) {
+        const { lines, details, shipping, subtotal } = summary();
+        form!.querySelector("[data-review]")!.replaceChildren(...lines.map(line => {
+          const item = document.createElement("li");
+          item.textContent = line;
+          return item;
+        }));
+        form!.querySelector("[data-contact]")!.textContent = details.join("\n");
+        form!.querySelector("#product-total")!.textContent = subtotal;
+        form!.querySelector("#shipping-estimate")!.textContent = shipping;
+      }
+      heading.focus();
+    }
+
+    form.querySelector("[data-add]")!.addEventListener("click", () => addPosition(true));
+    back.addEventListener("click", () => { if (step > 0) { step--; showStep(); } });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const invalid = fields(panels[step]).find(field => !field.checkValidity());
+      if (invalid) { invalid.reportValidity(); return; }
+      if (step < 2) { step++; showStep(); return; }
+      const { lines, details, shipping, subtotal } = summary();
+      const product = form.dataset.product;
+      const body = ["Guten Tag,", "", "Ich möchte folgende Gürtel anfragen: " + product,
+        ...lines, "", ...details, "", subtotal + " (ohne Versand)", shipping, "Zahlungsart: Vorkasse"].join("\n");
+      window.location.href = "mailto:" + form.dataset.email + "?subject=" +
+        encodeURIComponent("Bestellanfrage – " + product) + "&body=" + encodeURIComponent(body);
+    });
+    addPosition(false);
   }
-  function updateProductTotal() {
-    if (totalOutput) totalOutput.textContent = "Zwischensumme (ohne Versand): " + currency.format(productTotal());
-  }
-  function shippingText() {
-    if (!form) return "";
-    const fields = new FormData(form);
-    const estimate = estimateShipping(Number(fields.get("Stückzahl")), "Vorkasse");
-    if (!estimate) return "Bitte eine gültige Stückzahl eingeben.";
-    if (estimate.cents === null) return "Versandkosten für mehrere Pakete auf Anfrage.";
-    return "Voraussichtlich " + new Intl.NumberFormat("de-DE", {style:"currency",currency:"EUR"}).format(estimate.cents / 100);
-  }
-  function updateShipping() { if (output) output.textContent = shippingText(); }
-  form?.addEventListener("input", updateShipping);
-  form?.addEventListener("change", updateShipping);
-  form?.addEventListener("input", updateProductTotal);
-  form?.addEventListener("change", updateProductTotal);
-  updateShipping();
-  updateProductTotal();
-  form?.addEventListener("submit", event => {
-    event.preventDefault();
-    const product = form.dataset.product;
-    const details = [...new FormData(form)].map(([key,value]) => [key,String(value).trim()]).filter(([,value]) => value).map(([key,value]) => key + ": " + value);
-    const body = ["Guten Tag,", "", "Ich möchte folgenden Gürtel anfragen: " + product, ...details, "Zwischensumme (ohne Versand): " + currency.format(productTotal()), "Zahlungsart: Vorkasse per Überweisung", "DHL-Versand (Deutschland): " + shippingText()].join("\n");
-    window.location.href = "mailto:emexya@t-online.de?subject=" + encodeURIComponent("Bestellanfrage – " + product) + "&body=" + encodeURIComponent(body);
-  });
 </script>

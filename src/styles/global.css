@@ -32,3 +32,40 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
 }
+
+/* Phone layout only. Keep the existing layout from the sm breakpoint up. */
+@media (width < 640px) {
+  main :is(a, h1, h2) { overflow-wrap: anywhere; }
+  .hero .hero-inner { padding-block: 1.75rem 2.5rem; gap: 1.5rem; }
+  .hero .hero-logo { width: 5.5rem; margin-bottom: 1rem; }
+  .hero h1 { font-size: clamp(2.15rem, 10.6vw, 3rem); }
+  .hero .hero-intro { margin-top: 1rem; font-size: 1rem; }
+  .hero .hero-intro + div { margin-top: 1.25rem; }
+  .hero .hero-note { margin-top: 1rem; }
+  .hero .hero-photo-frame { aspect-ratio: 4 / 3; }
+  #unsere-stickereien { padding-block: 2.5rem; }
+
+  #mobile-menu-btn { min-width: 44px; min-height: 44px; }
+  #mobile-menu a { min-height: 44px; }
+
+  section:has(#kyokushin-guertel),
+  section:has(#product-order),
+  section:has(#blanket-order) { padding-block: 1.75rem 2.5rem; }
+  #kyokushin-guertel a, #product-order button, #blanket-order button {
+    min-height: 44px;
+  }
+  #product-order, #blanket-order { min-width: 0; padding: 1rem; }
+  #product-order :is(input, select), #blanket-order :is(input, textarea) {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  section:has(+ #stickanfrage-wizard) { padding-block: 1.75rem 1rem; }
+  #stickanfrage-wizard { padding-block: .75rem 2.5rem; scroll-margin-top: 4.5rem; }
+  #stickanfrage-wizard .wizard-shell { padding: 1rem; }
+  #stickanfrage-wizard .wizard-steps { margin-bottom: 1rem; }
+  #stickanfrage-wizard .wizard-steps li { flex-direction: column; gap: .3rem; text-align: center; }
+  #stickanfrage-wizard .wizard-actions { display: grid; }
+  #stickanfrage-wizard .wizard-button { width: 100%; }
+  #stickanfrage-wizard .wizard-button-primary { grid-row: 1; }
+}
