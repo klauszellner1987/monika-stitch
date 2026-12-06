@@ -2,25 +2,52 @@
 import MainLayout from "../layouts/MainLayout.astro";
 import HeroSection from "../components/HeroSection.astro";
 import FeatureCard from "../components/FeatureCard.astro";
-import ProductCard from "../components/ProductCard.astro";
-import { products } from "../data/products";
 
 const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + "/";
-const featuredProducts = products.filter((p) => p.featured);
+const embroideryExamples = [
+  {
+    title: "Karate & Verein",
+    photos: [
+      { image: "vereinstaschen.jpg", alt: "Personalisierte Taschen von Kyokushin Karate Arrach" },
+      { image: "dojo-tasche.jpg", alt: "Sporttasche mit gesticktem Namen und Vereinslogo aus zwei Perspektiven" },
+      { image: "karate-muetzen.jpg", alt: "Bestickte Mützen für Kyokushin Karate Arrach" },
+    ],
+    description: "Personalisierte Taschen und Mützen mit Vereinsstickerei.",
+  },
+  {
+    title: "Kinder & Babys",
+    photos: [
+      { image: "baby-outfit-laetzchen.jpg", alt: "Besticktes Baby Outfit mit personalisiertem Musselin Lätzchen" },
+      { image: "babydecke-name.png", alt: "Personalisierte Babydecke mit Namen und Stickmotiv" },
+      { image: "kinderpullover-max.jpg", alt: "Türkiser Kinderpullover mit Namen und gesticktem Reh" },
+      { image: "kinderpullover-kleiner-keiler.jpg", alt: "Blauer Kinderpullover mit gesticktem Kleiner Keiler Motiv" },
+      { image: "babylatz-teddy.jpg", alt: "Dunkelblaues Sabbertuch mit gesticktem Teddybär und Namen" },
+    ],
+    description: "Personalisierte Lätzchen, Pullover und Decken mit liebevollen Motiven.",
+  },
+  {
+    title: "Änderungsschneiderei",
+    photos: [
+      { image: "aenderungsschneiderei.jpg", alt: "Nähmaschine beim Anpassen und Nähen eines Karateanzugs" },
+      { image: "aenderung-kleid.jpg", alt: "Elegantes dunkelblaues Kleid als Beispiel für sorgfältige Änderungsarbeiten" },
+    ],
+    description: "Sorgfältige Änderungen und Anpassungen an Textilien.",
+  },
+];
 ---
 
 <MainLayout title="Monika Stitch – Startseite">
   <!-- Fade-in overlay from splash page -->
-  <div id="entrance-overlay" class="fixed inset-0 bg-cream z-[200] pointer-events-none transition-opacity duration-700"></div>
+  <div id="entrance-overlay" class="fixed inset-0 bg-blue-950 z-[200] pointer-events-none transition-opacity duration-700"></div>
 
   <HeroSection />
 
   <!-- Features section -->
-  <section class="py-20 bg-cream">
+  <section class="py-20 bg-transparent">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-14">
         <p class="font-body text-sm uppercase tracking-[0.3em] text-rose-dark mb-3">Was uns ausmacht</p>
-        <h2 class="font-heading text-3xl sm:text-4xl text-charcoal font-bold">Unsere Leidenschaft</h2>
+        <h2 class="font-heading text-3xl sm:text-4xl text-white font-bold">Unsere Leidenschaft</h2>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         <FeatureCard
@@ -29,8 +56,8 @@ const featuredProducts = products.filter((p) => p.featured);
           icon="custom"
         />
         <FeatureCard
-          title="Fertige Produkte"
-          description="Entdecken Sie unsere Kollektion hochwertiger Stickprodukte – bereit zum Verschenken oder Selbstbehalten."
+          title="Stickerei nach Wunsch"
+          description="Vom Kinderlätzchen mit Namen bis zur Mütze mit Vereinsmotiv – wir besticken Textilien nach Ihrer Idee."
           icon="products"
         />
         <FeatureCard
@@ -42,33 +69,48 @@ const featuredProducts = products.filter((p) => p.featured);
     </div>
   </section>
 
-  <!-- Bestseller section -->
-  <section class="py-20 bg-white">
+  <section id="unsere-stickereien" aria-labelledby="stickereien-title" class="py-20 bg-white/[0.02] border-y border-white/5 backdrop-blur-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-14">
-        <p class="font-body text-sm uppercase tracking-[0.3em] text-gold-dark mb-3">Handverlesen</p>
-        <h2 class="font-heading text-3xl sm:text-4xl text-charcoal font-bold">Unsere Bestseller</h2>
+      <div class="text-center mb-10">
+        <h2 id="stickereien-title" class="font-heading text-3xl sm:text-4xl text-white font-bold">Unsere Stickereien</h2>
+        <p class="font-body text-white/70 mt-4 max-w-xl mx-auto">
+          Stickideen für Vereine, Kinder und besondere Geschenke.
+        </p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        {featuredProducts.map((product) => (
-          <ProductCard
-            name={product.name}
-            price={product.price}
-            image={product.image}
-            category={product.category}
-            description={product.description}
-            stripePriceId={product.stripePriceId}
-          />
+        {embroideryExamples.map(({title, photos, description}) => (
+          <article class="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+            {photos && (
+              <div data-gallery aria-label={title}>
+                <div class="relative isolate aspect-square overflow-hidden bg-black/20 touch-pan-y" data-frames>
+                  {photos.map(({ image, alt }, index) => (
+                    <div data-slide aria-hidden={index !== 0}
+                      class:list={["absolute inset-0 transition-opacity duration-500 motion-reduce:transition-none", index !== 0 && "opacity-0"]}>
+                      <img src={`${base}images/stickereien/${image}`} alt="" aria-hidden="true"
+                        loading="lazy" decoding="async" class="gallery-fill absolute inset-0 size-full" />
+                      <img src={`${base}images/stickereien/${image}`} alt={alt}
+                        loading="lazy" decoding="async" class="gallery-photo absolute inset-0 size-full" />
+                    </div>
+                  ))}
+                  {photos.length > 1 && (
+                    <>
+                      <button type="button" data-prev aria-label="Vorheriges Bild" class="gallery-arrow gallery-arrow-left">‹</button>
+                      <button type="button" data-next aria-label="Nächstes Bild" class="gallery-arrow gallery-arrow-right">›</button>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+            <div class="flex-1 px-6 py-5">
+              <h3 class="font-heading text-xl text-white">{title}</h3>
+              <p class="font-body text-white/70 mt-2">{description}</p>
+            </div>
+          </article>
         ))}
       </div>
-      <div class="text-center mt-12">
-        <a href={`${base}shop`}
-           class="inline-flex items-center gap-2 px-8 py-4 border-2 border-charcoal/20 text-charcoal font-body font-medium rounded-full
-                  hover:border-rose hover:text-rose-dark transition-all duration-300">
-          Alle Produkte ansehen
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-          </svg>
+      <div class="mt-8 text-center">
+        <a href="https://www.instagram.com/monika_stitch/" class="inline-flex rounded-full border border-white/20 px-6 py-3 font-body text-white hover:border-rose">
+          Weitere Stickereien auf Instagram
         </a>
       </div>
     </div>
@@ -83,8 +125,8 @@ const featuredProducts = products.filter((p) => p.featured);
     </svg>
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
       <p class="font-body text-sm uppercase tracking-[0.3em] text-sage-dark mb-3">Individuell & Einzigartig</p>
-      <h2 class="font-heading text-3xl sm:text-4xl text-charcoal font-bold mb-6">Haben Sie ein Wunschmotiv?</h2>
-      <p class="font-body text-lg text-charcoal-light max-w-2xl mx-auto mb-10 leading-relaxed">
+      <h2 class="font-heading text-3xl sm:text-4xl text-white font-bold mb-6">Haben Sie ein Wunschmotiv?</h2>
+      <p class="font-body text-lg text-white/70 max-w-2xl mx-auto mb-10 leading-relaxed">
         Ob personalisiertes Geschenk, Firmenlogo oder kreatives Kunstwerk – senden Sie uns Ihre Idee und wir
         verwandeln sie in einzigartige Stickkunst.
       </p>
@@ -98,14 +140,131 @@ const featuredProducts = products.filter((p) => p.featured);
       </a>
     </div>
   </section>
+  <a id="whatsapp-contact" class="whatsapp-contact" href="https://wa.me/491794266246" target="_blank" rel="noopener noreferrer" aria-label="Monika Stitch auf WhatsApp schreiben" title="Per WhatsApp schreiben" tabindex="-1" aria-hidden="true">
+    <span class="whatsapp-message"><strong>Haben Sie Fragen?</strong><span>Schreiben Sie mir direkt auf WhatsApp.</span></span>
+    <span class="whatsapp-icon">
+    <svg viewBox="0 0 24 24" width="29" height="29" fill="none" aria-hidden="true">
+      <path d="M20.8 11.7a8.8 8.8 0 0 1-13 7.7L3 21l1.5-4.6A8.8 8.8 0 1 1 20.8 11.7Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+      <path d="M8.8 7.3c-.3-.5-.7-.5-1-.2-.6.5-.9 1.1-.8 1.9.3 2.7 3.2 5.7 6 6.7 1 .4 2.1.3 2.8-.5.3-.4.4-.9 0-1.1l-2.2-1.1c-.3-.2-.5 0-.8.4l-.5.6c-1.5-.5-2.8-1.8-3.4-3.2l.6-.7c.2-.2.2-.4.1-.7l-.8-2.1Z" fill="currentColor"/>
+    </svg>
+    </span>
+  </a>
 </MainLayout>
+<style>
+  .whatsapp-contact {
+    position:fixed; z-index:40; right:clamp(1rem,3vw,2rem); bottom:max(1.25rem,env(safe-area-inset-bottom));
+    display:flex; align-items:center; gap:.7rem; max-width:calc(100vw - 2rem);
+    text-decoration:none;
+  }
+  .whatsapp-icon {
+    display:grid; place-items:center; flex:none; width:3.5rem; height:3.5rem; border-radius:50%;
+    background:#087b4b; color:white; box-shadow:0 6px 24px #0005;
+  }
+  .whatsapp-message {
+    display:grid; gap:.15rem; border-radius:1rem 1rem .25rem 1rem; padding:.65rem .9rem;
+    background:#fff; color:#14254a; box-shadow:0 6px 24px #0004;
+    font-size:.85rem; line-height:1.3;
+  }
+  .whatsapp-contact:hover .whatsapp-icon { background:#06663f; }
+  .whatsapp-contact:not(.is-visible) { pointer-events:none; }
+  .whatsapp-contact {
+    opacity:0; transform:translateY(12px) scale(.9); visibility:hidden; pointer-events:none;
+    transition:opacity 1s ease,transform 1s ease,visibility 0s linear 1s;
+  }
+  .whatsapp-contact.is-visible { opacity:1; transform:none; visibility:visible; pointer-events:auto; transition-delay:0s; }
+  .whatsapp-contact:focus-visible { outline:3px solid #C9A96E; outline-offset:3px; }
+  @media(prefers-reduced-motion:reduce) { .whatsapp-contact { transition:none; transform:none; } }
+</style>
+
+<style>
+  .gallery-fill { object-fit: cover; filter: blur(18px) brightness(.48); transform: scale(1.08); }
+  .gallery-photo { width: 100%; height: 100%; object-fit: contain; object-position: center; }
+  .gallery-arrow {
+    position: absolute; top: 50%; z-index: 2; display: grid; width: 2.75rem; height: 2.75rem;
+    place-items: center; transform: translateY(-50%); border: 1px solid rgb(255 255 255 / 25%);
+    border-radius: 9999px; background: rgb(10 20 42 / 65%); color: white; font-size: 2rem;
+    line-height: 1; cursor: pointer; opacity: .8; transition: background-color .2s ease, opacity .2s ease;
+  }
+  .gallery-arrow:hover, .gallery-arrow:focus-visible { background: rgb(10 20 42 / 92%); opacity: 1; }
+  .gallery-arrow:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+  .gallery-arrow-left { left: .75rem; }
+  .gallery-arrow-right { right: .75rem; }
+</style>
 
 <script>
+  document.querySelectorAll<HTMLElement>("[data-gallery]").forEach((gallery) => {
+    const frames = gallery.querySelector<HTMLElement>("[data-frames]")!;
+    const photos = [...frames.querySelectorAll<HTMLElement>("[data-slide]")];
+    if (photos.length < 2) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let current = 0;
+    const playing = !motion.matches;
+    let timer: number | undefined;
+    let touchX = 0;
+    let touchY = 0;
+
+    function show(offset: number) {
+      current = (current + offset + photos.length) % photos.length;
+      photos.forEach((photo, index) => {
+        photo.classList.toggle("opacity-0", index !== current);
+        photo.setAttribute("aria-hidden", String(index !== current));
+      });
+    }
+
+    function schedule() {
+      clearInterval(timer);
+      if (playing && !document.hidden) {
+        timer = window.setInterval(() => show(1), 6000);
+      }
+    }
+
+    gallery.querySelector("[data-prev]")!.addEventListener("click", () => show(-1));
+    gallery.querySelector("[data-next]")!.addEventListener("click", () => show(1));
+    document.addEventListener("visibilitychange", schedule);
+    motion.addEventListener("change", schedule);
+    frames.addEventListener("touchstart", ({ changedTouches }) => {
+      touchX = changedTouches[0].clientX;
+      touchY = changedTouches[0].clientY;
+    }, { passive: true });
+    frames.addEventListener("touchend", ({ changedTouches }) => {
+      const dx = changedTouches[0].clientX - touchX;
+      const dy = changedTouches[0].clientY - touchY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        show(dx < 0 ? 1 : -1);
+        schedule();
+      }
+    }, { passive: true });
+    schedule();
+  });
+
   const overlay = document.getElementById("entrance-overlay");
   if (overlay) {
     requestAnimationFrame(() => {
       overlay.style.opacity = "0";
       setTimeout(() => overlay.remove(), 800);
     });
+  }
+  const chat = document.querySelector<HTMLAnchorElement>("#whatsapp-contact");
+  if (chat) {
+    let pending = false;
+    function updateChat() {
+      pending = false;
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+      const visible = progress >= .58 && progress <= .95;
+      chat!.classList.toggle("is-visible", visible);
+      chat!.tabIndex = visible ? 0 : -1;
+      chat!.setAttribute("aria-hidden", String(!visible));
+    }
+    const schedule = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(updateChat);
+    };
+    window.addEventListener("scroll", schedule, {passive:true});
+    window.addEventListener("resize", schedule);
+    window.addEventListener("load", schedule);
+    window.addEventListener("pageshow", schedule);
+    updateChat();
   }
 </script>

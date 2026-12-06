@@ -1,0 +1,110 @@
+    <section id="guertel-assistent" aria-labelledby="order-title" class="scroll-mt-24 rounded-2xl border border-[#C9A96E]/30 bg-white/[0.04] p-5 sm:p-8 shadow-xl">
+      <p id="belt-progress" class="font-body text-sm text-[#C9A96E] mb-2" aria-live="polite">Schritt 1 von 2</p>
+      <h2 id="order-title" tabindex="-1" class="font-heading text-2xl sm:text-3xl font-bold text-white">Gürtel konfigurieren</h2>
+      <p class="font-body text-sm text-white/70 mt-2">Wählen Sie Ihren Gürteltyp und erstellen Sie eine unverbindliche Bestellanfrage.</p>
+      <form id="belt-form" class="font-body mt-5">
+        <fieldset data-step>
+          <legend class="text-white font-semibold mb-3">Gürteltyp, Farbe und Größe</legend>
+          <div class="belt-types" role="group" aria-label="Gürteltyp">
+            <label><input type="radio" name="guerteltyp" value="MAWASHI GERMANY" checked /><span>MAWASHI GERMANY</span></label>
+            <label><input type="radio" name="guerteltyp" value="BUDO" /><span>BUDO</span></label>
+          </div>
+          <label>Gewünschte Gürtelfarbe<select name="farbe" required><option value="" selected disabled>Bitte Farbe wählen</option>{["Weiß", "Orange", "Blau", "Gelb", "Grün", "Braun"].map((farbe) => <option value={farbe}>{farbe}</option>)}</select></label>
+          <div class="grid grid-cols-2 gap-3">
+            <label>Länge in cm<select name="laenge" required><option value="" selected disabled>Bitte Länge wählen</option>{[200, 220, 240, 260, 280, 300, 320].map((laenge) => <option value={laenge}>{laenge} cm</option>)}</select></label>
+            <label>Stückzahl<input name="anzahl" type="number" min="1" max="999" step="1" required value="1" /></label>
+          </div>
+        </fieldset>
+        <fieldset data-step hidden>
+          <legend class="text-white font-semibold mb-3">Stickwunsch</legend>
+          <p class="text-white/70 text-sm mb-3">Bis zu 12 Zeichen pro Sticktext, einschließlich Leerzeichen.</p>
+          <label>Stick 1 (optional)<input name="stick1" type="text" maxlength="12" /></label>
+          <label>Stick 2 (optional)<input name="stick2" type="text" maxlength="12" /></label>
+        </fieldset>
+        <fieldset data-step hidden>
+          <legend class="text-white font-semibold mb-3">Anfrage prüfen</legend>
+          <label>Vor- und Nachname<input name="kunde" required autocomplete="name" maxlength="100" /></label>
+          <label>E-Mail-Adresse<input name="email" type="email" required autocomplete="email" maxlength="254" /></label>
+          <label>Telefon (optional)<input name="telefon" type="tel" autocomplete="tel" maxlength="40" /></label>
+          <label>Straße und Hausnummer<input name="strasse" required autocomplete="street-address" maxlength="120" /></label>
+          <div class="grid grid-cols-[minmax(5rem,1fr)_2fr] gap-3">
+            <label>PLZ<input name="plz" required autocomplete="postal-code" maxlength="12" /></label>
+            <label>Ort<input name="ort" required autocomplete="address-level2" maxlength="100" /></label>
+          </div>
+          <label>Land<input name="land" required autocomplete="country-name" value="Deutschland" maxlength="80" /></label>
+          <p class="text-white/75 text-sm">Zahlung per Vorkasse. Den endgültigen Gesamtbetrag und die Bankverbindung bestätigen wir per E-Mail.</p>
+          <pre id="belt-summary" class="whitespace-pre-wrap break-words rounded-xl bg-black/20 p-4 text-sm text-white/85 font-body"></pre>
+          <p class="text-white/70 text-sm mt-3">Ihr E-Mail-Programm öffnet sich mit der Bestellanfrage. Preis, Verfügbarkeit und Lieferung bestätigen wir per E-Mail.</p>
+        </fieldset>
+        <div class="flex flex-wrap gap-3 mt-5">
+          <button type="button" id="belt-back" class="rounded-xl border border-white/20 px-4 py-2 text-white" hidden>Zurück</button>
+          <button type="submit" id="belt-next" class="rounded-xl bg-[#C9A96E] px-5 py-2 text-blue-950 font-semibold hover:bg-[#ddbf86]">Weiter</button>
+        </div>
+      </form>
+      <noscript><p>Bitte senden Sie Ihre Anfrage direkt per E-Mail.</p></noscript>
+      <a class="inline-block mt-4 text-sm text-[#C9A96E] hover:underline" href="mailto:emexya@t-online.de?subject=Mawashi-G%C3%BCrtel">Kontakt per E-Mail</a>
+    </section>
+<style>
+  label { display:block; margin-bottom: 0.8rem; color:#fff; font-size:0.875rem; }
+  input, select, textarea { display:block; width:100%; margin-top:0.35rem; padding:0.65rem; border:1px solid #ffffff30; border-radius:0.65rem; background:#14254a; color:white; }
+  .belt-types { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.8rem; }
+  .belt-types label { position:relative; margin:0; cursor:pointer; }
+  .belt-types input { position:absolute; opacity:0; width:1px; height:1px; }
+  .belt-types span { display:block; border:1px solid #c9a96e80; border-radius:.65rem; padding:.6rem .8rem; }
+  .belt-types input:checked + span { background:#C9A96E; color:#14254a; font-weight:600; }
+  .belt-types input:focus-visible + span { outline:2px solid #C9A96E; outline-offset:2px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline:2px solid #C9A96E; outline-offset:2px; }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#belt-form')!;
+  const steps = [...form.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
+  const next = document.querySelector<HTMLButtonElement>('#belt-next')!;
+  const back = document.querySelector<HTMLButtonElement>('#belt-back')!;
+  const progress = document.querySelector('#belt-progress')!;
+  const summary = document.querySelector('#belt-summary')!;
+  let step = 0;
+  const value = (key: string) => (form.elements.namedItem(key) as HTMLInputElement | RadioNodeList).value.trim();
+  const isBudo = () => value("guerteltyp") === "BUDO";
+  function details() {
+    return [
+      'Gürteltyp: ' + value('guerteltyp'), 'Farbe: ' + value('farbe'), 'Länge: ' + value('laenge') + ' cm', 'Stückzahl: ' + value('anzahl'),
+      ...(isBudo() ? ['Stick 1: ' + (value('stick1') || '–'), 'Stick 2: ' + (value('stick2') || '–')] : []),
+      'Zahlungsart: Vorkasse per Überweisung',
+      'Name: ' + value('kunde'), 'E-Mail: ' + value('email'), 'Telefon: ' + (value('telefon') || '–'),
+      'Straße und Hausnummer: ' + value('strasse'), 'PLZ: ' + value('plz'), 'Ort: ' + value('ort'), 'Land: ' + value('land'),
+    ].join('\n');
+  }
+  function show(moveFocus = false) {
+    steps.forEach((panel, i) => {
+      panel.hidden = i !== step;
+      panel.disabled = i !== step;
+    });
+    progress.textContent = 'Schritt ' + (isBudo() ? step + 1 : step === 2 ? 2 : 1) + ' von ' + (isBudo() ? 3 : 2);
+    back.hidden = step === 0;
+    next.textContent = step === 2 ? 'Anfrage per E-Mail öffnen' : 'Weiter';
+    if (step === 2) summary.textContent = details();
+    if (moveFocus) steps[step].querySelector<HTMLElement>('input, select')?.focus();
+  }
+  form.addEventListener('change', (event) => { if ((event.target as HTMLInputElement).name === 'guerteltyp') show(); });
+  back.addEventListener('click', () => { if (step > 0) { step = step === 2 && !isBudo() ? 0 : step - 1; show(true); } });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    if (step < 2) { step = step === 0 && !isBudo() ? 2 : step + 1; show(true); return; }
+    const name = value('kunde');
+    const body = 'Guten Tag,\n\nich möchte folgende Gürtel bestellen:\n\n' + details() + '\n\nViele Grüße\n' + name;
+    window.location.href = 'mailto:emexya@t-online.de?subject=' + encodeURIComponent('Bestellanfrage – ' + value('guerteltyp')) + '&body=' + encodeURIComponent(body);
+  });
+  const radios = [...form.querySelectorAll<HTMLInputElement>('input[name="guerteltyp"]')];
+  document.querySelectorAll<HTMLAnchorElement>('[data-belt-type]').forEach(link => {
+    link.addEventListener('click', () => {
+      const radio = radios.find(item => item.value === link.dataset.beltType);
+      if (!radio) return;
+      radio.checked = true;
+      step = 0;
+      show();
+      document.getElementById('order-title')?.focus({preventScroll:true});
+    });
+  });
+  show();
+</script>

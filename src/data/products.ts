@@ -9,7 +9,7 @@ export interface Product {
   featured: boolean;
 }
 
-const base = "/monika-stitch/";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 export const products: Product[] = [
   {

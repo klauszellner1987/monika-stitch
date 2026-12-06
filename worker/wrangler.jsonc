@@ -1,0 +1,16 @@
+{
+  "name": "monika-stitch-orders",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-06",
+  "preview_urls": false,
+  "observability": { "enabled": true, "logs": { "enabled": true } },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "monika-stitch-orders",
+      "database_id": "4c8a2081-a15a-4307-a710-3055b9b6b0b3",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

@@ -1,114 +1,190 @@
-<section class="py-20 bg-sage/10">
-  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-12">
-      <p class="font-body text-sm uppercase tracking-[0.3em] text-sage-dark mb-3">Ihr Wunsch – Unsere Stickerei</p>
-      <h2 class="font-heading text-3xl sm:text-4xl text-charcoal font-bold">Ihre Stickanfrage</h2>
-      <p class="font-body text-charcoal-light mt-4 max-w-xl mx-auto">
-        Beschreiben Sie uns Ihr Wunschmotiv und wir erstellen ein individuelles Angebot für Sie.
-      </p>
+---
+import { business } from "../data/business";
+---
+<section id="stickanfrage-wizard" class="px-4 py-12 sm:py-16">
+  <div class="wizard-shell mx-auto max-w-4xl rounded-3xl border border-white/10 bg-[#101a34]/90 p-5 shadow-2xl sm:p-9" data-email={business.email}>
+    <div class="mb-8 text-center sm:mb-10">
+      <p class="font-body text-xs font-semibold uppercase tracking-[0.25em] text-[#C9A96E]">Unverbindlich anfragen</p>
+      <h2 class="mt-3 font-heading text-3xl font-bold text-white sm:text-4xl">Ihre Stickidee</h2>
+      <p class="mx-auto mt-3 max-w-2xl font-body text-white/70">Ein paar kurze Angaben helfen uns, Ihre Anfrage gut einzuschätzen. Sie können alles vor dem Absenden noch einmal prüfen.</p>
     </div>
 
-    <form
-      action="https://formspree.io/f/YOUR_FORM_ID"
-      method="POST"
-      enctype="multipart/form-data"
-      class="bg-white rounded-2xl p-8 sm:p-10 shadow-sm space-y-6"
-      id="stickform"
-    >
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div>
-          <label for="name" class="block font-body text-sm font-medium text-charcoal mb-2">Name *</label>
-          <input
-            type="text" id="name" name="name" required
-            class="w-full px-4 py-3 rounded-xl border border-cream-dark bg-cream/50 font-body text-sm text-charcoal
-                   focus:outline-none focus:ring-2 focus:ring-rose/50 focus:border-rose transition-colors"
-            placeholder="Ihr Name"
-          />
+    <ol class="wizard-steps mb-8 grid grid-cols-3 gap-2 sm:mb-10" aria-label="Schritte der Stickanfrage">
+      <li data-progress-step="1" class="is-current"><span class="step-number">1</span><span class="step-label">Textil</span></li>
+      <li data-progress-step="2"><span class="step-number">2</span><span class="step-label">Stickwunsch</span></li>
+      <li data-progress-step="3"><span class="step-number">3</span><span class="step-label">Kontakt</span></li>
+    </ol>
+    <div class="progress-track mb-3" aria-hidden="true"><div id="wizard-progress-bar" class="progress-fill"></div></div>
+    <p id="wizard-step-status" class="mb-6 text-center text-sm text-white/55" aria-live="polite">Schritt 1 von 3</p>
+
+    <form id="embroidery-wizard" novalidate>
+      <div data-wizard-panel="1">
+        <h3 class="mb-5 font-heading text-2xl font-semibold text-white">Was möchten Sie besticken lassen?</h3>
+        <div class="grid gap-5 sm:grid-cols-[1fr_180px]">
+          <label class="field-label">Art des Textils
+            <select name="textil" required>
+              <option value="">Bitte auswählen</option>
+              <option>Kleidung oder Accessoire</option>
+              <option>Babyartikel oder Geschenk</option>
+              <option>Vereins- oder Teamtextil</option>
+              <option>Handtuch oder Decke</option>
+              <option>Anderes Textil</option>
+              <option>Ich bin noch unsicher</option>
+            </select>
+          </label>
+          <label class="field-label">Ungefähre Stückzahl
+            <input name="menge" type="number" min="1" max="1000" value="1" required inputmode="numeric" />
+          </label>
         </div>
-        <div>
-          <label for="email" class="block font-body text-sm font-medium text-charcoal mb-2">E-Mail *</label>
-          <input
-            type="email" id="email" name="email" required
-            class="w-full px-4 py-3 rounded-xl border border-cream-dark bg-cream/50 font-body text-sm text-charcoal
-                   focus:outline-none focus:ring-2 focus:ring-rose/50 focus:border-rose transition-colors"
-            placeholder="ihre@email.de"
-          />
+        <div class="wizard-actions justify-end"><button type="button" class="wizard-button wizard-button-primary" data-next>Weiter zum Stickwunsch <span aria-hidden="true">→</span></button></div>
+      </div>
+
+      <div data-wizard-panel="2" hidden>
+        <h3 class="mb-5 font-heading text-2xl font-semibold text-white">Wie soll der Stick aussehen?</h3>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <label class="field-label">Art des Stickwunsches
+            <select name="stickart" required>
+              <option value="">Bitte auswählen</option>
+              <option>Name oder Schriftzug</option>
+              <option>Logo oder Vereinsmotiv</option>
+              <option>Bild oder Motiv</option>
+              <option>Applikation oder Aufnäher</option>
+              <option>Ich möchte mich beraten lassen</option>
+            </select>
+          </label>
+          <label class="field-label">Wunschtermin <span class="optional">optional</span>
+            <input name="wunschtermin" type="date" />
+          </label>
         </div>
+        <label class="field-label mt-5">Beschreiben Sie Ihre Idee
+          <textarea name="beschreibung" rows="4" maxlength="1200" required placeholder="Was soll gestickt werden? Gibt es Farben, Maße oder weitere Wünsche?"></textarea>
+        </label>
+        <div class="wizard-actions justify-between"><button type="button" class="wizard-button wizard-button-secondary" data-prev>← Zurück</button><button type="button" class="wizard-button wizard-button-primary" data-next>Weiter zu Ihren Kontaktdaten <span aria-hidden="true">→</span></button></div>
       </div>
 
-      <div>
-        <label for="phone" class="block font-body text-sm font-medium text-charcoal mb-2">Telefon (optional)</label>
-        <input
-          type="tel" id="phone" name="phone"
-          class="w-full px-4 py-3 rounded-xl border border-cream-dark bg-cream/50 font-body text-sm text-charcoal
-                 focus:outline-none focus:ring-2 focus:ring-rose/50 focus:border-rose transition-colors"
-          placeholder="+49 123 456 7890"
-        />
-      </div>
-
-      <div>
-        <label for="description" class="block font-body text-sm font-medium text-charcoal mb-2">Beschreibung Ihrer Stickerei *</label>
-        <textarea
-          id="description" name="description" required rows="5"
-          class="w-full px-4 py-3 rounded-xl border border-cream-dark bg-cream/50 font-body text-sm text-charcoal resize-y
-                 focus:outline-none focus:ring-2 focus:ring-rose/50 focus:border-rose transition-colors"
-          placeholder="Beschreiben Sie Ihr gewünschtes Motiv, die Größe, Farben und den Verwendungszweck..."
-        ></textarea>
-      </div>
-
-      <div>
-        <label for="file" class="block font-body text-sm font-medium text-charcoal mb-2">Bild / Vorlage hochladen</label>
-        <div class="relative">
-          <input
-            type="file" id="file" name="attachment" accept="image/*,.pdf"
-            class="w-full px-4 py-3 rounded-xl border border-dashed border-cream-dark bg-cream/30 font-body text-sm text-charcoal-light
-                   file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-rose-light/30 file:text-rose-dark file:font-medium file:text-sm
-                   file:cursor-pointer hover:border-rose/50 transition-colors"
-          />
+      <div data-wizard-panel="3" hidden>
+        <h3 class="mb-5 font-heading text-2xl font-semibold text-white">Wie können wir Sie erreichen?</h3>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <label class="field-label">Ihr Name
+            <input name="name" type="text" autocomplete="name" maxlength="100" required placeholder="Vor- und Nachname" />
+          </label>
+          <label class="field-label">E-Mail-Adresse
+            <input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@beispiel.de" />
+          </label>
+          <label class="field-label sm:col-span-2">Telefonnummer <span class="optional">optional</span>
+            <input name="telefon" type="tel" autocomplete="tel" maxlength="40" placeholder="Für Rückfragen" />
+          </label>
         </div>
-        <p class="mt-1.5 text-xs text-charcoal-light/60">JPG, PNG oder PDF – max. 10 MB</p>
-      </div>
-
-      <button
-        type="submit"
-        class="w-full sm:w-auto px-10 py-4 bg-sage text-white font-body font-medium rounded-full hover:bg-sage-dark
-               transition-all duration-300 hover:shadow-lg hover:scale-105 cursor-pointer flex items-center justify-center gap-2 mx-auto"
-      >
-        Anfrage senden
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/>
-        </svg>
-      </button>
-
-      <div id="form-success" class="hidden text-center py-4 text-sage-dark font-body font-medium">
-        Vielen Dank! Ihre Anfrage wurde erfolgreich gesendet. Wir melden uns bald bei Ihnen.
+        <div class="summary-box mt-6">
+          <h4 class="font-heading text-lg font-semibold text-white">Ihre Anfrage im Überblick</h4>
+          <dl class="summary-grid mt-3">
+            <div><dt>Textil</dt><dd data-summary="textil">–</dd></div>
+            <div><dt>Stückzahl</dt><dd data-summary="menge">–</dd></div>
+            <div><dt>Stickwunsch</dt><dd data-summary="stickart">–</dd></div>
+            <div><dt>Wunschtermin</dt><dd data-summary="wunschtermin">–</dd></div>
+            <div class="sm:col-span-2"><dt>Beschreibung</dt><dd data-summary="beschreibung">–</dd></div>
+            <div><dt>Name</dt><dd data-summary="name">–</dd></div>
+            <div><dt>E-Mail</dt><dd data-summary="email">–</dd></div>
+          </dl>
+        </div>
+        <p class="mt-5 rounded-xl border border-[#C9A96E]/20 bg-[#C9A96E]/[0.07] p-4 text-sm leading-relaxed text-white/70">Mit dem Button öffnet sich Ihr E-Mail-Programm mit den Angaben. Bitte prüfen und senden Sie die E-Mail dort selbst ab. Fotos oder Vorlagen können Sie in der E-Mail ergänzen.</p>
+        <div class="wizard-actions justify-between"><button type="button" class="wizard-button wizard-button-secondary" data-prev>← Zurück</button><button type="submit" class="wizard-button wizard-button-primary">E-Mail öffnen <span aria-hidden="true">↗</span></button></div>
       </div>
     </form>
   </div>
 </section>
 
+<style>
+  .wizard-steps { list-style:none; padding:0; }
+  .wizard-steps li { display:flex; align-items:center; justify-content:center; gap:.55rem; color:rgb(255 255 255 / 45%); font:500 .82rem/1.2 var(--font-body,sans-serif); }
+  .wizard-steps li.is-current,.wizard-steps li.is-complete { color:#e3cb93; }
+  .step-number { display:grid; width:1.85rem; height:1.85rem; place-items:center; flex:none; border:1px solid rgb(255 255 255 / 24%); border-radius:50%; font-size:.78rem; }
+  .is-current .step-number,.is-complete .step-number { border-color:#c9a96e; background:#c9a96e; color:#101a34; }
+  .progress-track { height:3px; overflow:hidden; border-radius:99px; background:rgb(255 255 255 / 10%); }
+  .progress-fill { width:0; height:100%; border-radius:inherit; background:#c9a96e; transition:width .3s ease; }
+  .field-label { display:block; color:rgb(255 255 255 / 86%); font:500 .9rem/1.4 var(--font-body,sans-serif); }
+  .field-label input,.field-label select,.field-label textarea { display:block; width:100%; margin-top:.55rem; border:1px solid rgb(255 255 255 / 18%); border-radius:.8rem; background:#172341; padding:.85rem 1rem; color:white; font:400 1rem/1.4 var(--font-body,sans-serif); }
+  .field-label input::placeholder,.field-label textarea::placeholder { color:rgb(255 255 255 / 38%); }
+  .field-label select:invalid { color:rgb(255 255 255 / 55%); }
+  .field-label select option { color:#14203b; }
+  .field-label input:focus,.field-label select:focus,.field-label textarea:focus { outline:2px solid #c9a96e; outline-offset:2px; border-color:transparent; }
+  .field-label textarea { resize:vertical; min-height:8rem; }
+  .optional { margin-left:.35rem; color:rgb(255 255 255 / 45%); font-size:.78rem; font-weight:400; }
+  .wizard-actions { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:2rem; }
+  .wizard-button { display:inline-flex; min-height:2.9rem; align-items:center; justify-content:center; gap:.45rem; border-radius:999px; padding:.75rem 1.15rem; font:600 .88rem/1.2 var(--font-body,sans-serif); cursor:pointer; transition:background .2s ease,transform .2s ease,border-color .2s ease; }
+  .wizard-button:hover { transform:translateY(-1px); }
+  .wizard-button:focus-visible { outline:3px solid white; outline-offset:3px; }
+  .wizard-button-primary { border:1px solid #dfc58b; background:#d1b375; color:#12203b; }
+  .wizard-button-primary:hover { background:#e0c98f; }
+  .wizard-button-secondary { border:1px solid rgb(255 255 255 / 24%); background:transparent; color:white; }
+  .wizard-button-secondary:hover { border-color:#c9a96e; background:rgb(255 255 255 / 5%); }
+  .summary-box { border:1px solid rgb(255 255 255 / 10%); border-radius:1rem; background:rgb(255 255 255 / 4%); padding:1rem; }
+  .summary-grid { display:grid; grid-template-columns:1fr; gap:.7rem 1rem; }
+  .summary-grid dt { color:rgb(255 255 255 / 48%); font:500 .72rem/1.3 var(--font-body,sans-serif); text-transform:uppercase; letter-spacing:.08em; }
+  .summary-grid dd { margin:.15rem 0 0; color:rgb(255 255 255 / 88%); font:400 .88rem/1.45 var(--font-body,sans-serif); white-space:pre-wrap; overflow-wrap:anywhere; }
+  @media (min-width:640px) { .summary-grid { grid-template-columns:1fr 1fr; } }
+  @media (prefers-reduced-motion:reduce) { .progress-fill,.wizard-button { transition:none; } }
+</style>
+
 <script>
-  const form = document.getElementById("stickform") as HTMLFormElement;
-  const success = document.getElementById("form-success");
+  const root = document.querySelector<HTMLElement>("#stickanfrage-wizard .wizard-shell");
+  const form = document.querySelector<HTMLFormElement>("#embroidery-wizard");
+  if (root && form) {
+    const panels = [...form.querySelectorAll<HTMLElement>("[data-wizard-panel]")];
+    const steps = [...root.querySelectorAll<HTMLElement>("[data-progress-step]")];
+    const progress = root.querySelector<HTMLElement>("#wizard-progress-bar");
+    const status = root.querySelector<HTMLElement>("#wizard-step-status");
+    let current = 1;
 
-  form?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const data = new FormData(form);
-
-    try {
-      const res = await fetch(form.action, {
-        method: "POST",
-        body: data,
-        headers: { Accept: "application/json" },
-      });
-
-      if (res.ok) {
-        form.reset();
-        success?.classList.remove("hidden");
-        setTimeout(() => success?.classList.add("hidden"), 6000);
+    const value = (name: string) => String(new FormData(form).get(name) ?? "").trim();
+    const updateSummary = () => {
+      const fields = ["textil", "menge", "stickart", "wunschtermin", "beschreibung", "name", "email"];
+      for (const field of fields) {
+        const target = root.querySelector<HTMLElement>(`[data-summary="${field}"]`);
+        if (target) target.textContent = value(field) || (field === "wunschtermin" ? "Kein Wunschtermin angegeben" : "–");
       }
-    } catch {
-      alert("Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.");
-    }
-  });
+    };
+    const showStep = (step: number) => {
+      current = step;
+      panels.forEach((panel) => { panel.hidden = Number(panel.dataset.wizardPanel) !== step; });
+      steps.forEach((item) => {
+        const number = Number(item.dataset.progressStep);
+        item.classList.toggle("is-current", number === step);
+        item.classList.toggle("is-complete", number < step);
+      });
+      if (progress) progress.style.width = `${((step - 1) / 2) * 100}%`;
+      if (status) status.textContent = `Schritt ${step} von 3`;
+      if (step === 3) updateSummary();
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    const validateCurrent = () => {
+      const panel = panels.find((item) => Number(item.dataset.wizardPanel) === current);
+      const fields = [...(panel?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input,select,textarea") ?? [])];
+      const invalid = fields.find((field) => !field.checkValidity());
+      if (invalid) { invalid.reportValidity(); return false; }
+      return true;
+    };
+
+    form.querySelectorAll<HTMLButtonElement>("[data-next]").forEach((button) => button.addEventListener("click", () => {
+      if (validateCurrent()) showStep(Math.min(3, current + 1));
+    }));
+    form.querySelectorAll<HTMLButtonElement>("[data-prev]").forEach((button) => button.addEventListener("click", () => showStep(Math.max(1, current - 1))));
+    form.addEventListener("input", () => { if (current === 3) updateSummary(); });
+    form.addEventListener("change", () => { if (current === 3) updateSummary(); });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (current !== 3 || !validateCurrent()) return;
+      updateSummary();
+      const name = value("name");
+      const subject = `Stickanfrage von ${name}: ${value("textil")}`;
+      const body = [
+        "Guten Tag Monika Stitch,", "", "ich möchte eine unverbindliche Stickanfrage stellen.", "",
+        `Name: ${name}`, `E-Mail: ${value("email")}`, `Telefon: ${value("telefon") || "nicht angegeben"}`, "",
+        `Textil: ${value("textil")}`, `Stückzahl: ${value("menge")}`, `Stickwunsch: ${value("stickart")}`,
+        `Wunschtermin: ${value("wunschtermin") || "nicht angegeben"}`, "", "Beschreibung:", value("beschreibung"), "",
+        "Viele Grüße", name,
+      ].join("\n");
+      window.location.href = `mailto:${root.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
 </script>
