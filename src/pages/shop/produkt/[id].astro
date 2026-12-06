@@ -1,0 +1,63 @@
+---
+import MainLayout from "../../../layouts/MainLayout.astro";
+import { catalog } from "../../../data/shopCatalog";
+export function getStaticPaths() {
+  return import.meta.env.PUBLIC_CHECKOUT_DEMO === "true"
+    ? Object.entries(catalog).map(([id, product]) => ({ params: { id }, props: { product } }))
+    : [];
+}
+const { product } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+<MainLayout title={product.name + " – Monika Stitch"}>
+  <section class="mx-auto max-w-3xl space-y-5 px-4 py-10">
+    <a class="text-gold" href={base + "/shop/"}>← Zum Shop</a>
+    <h1 class="text-4xl font-bold">{product.name}</h1>
+    <p>{new Intl.NumberFormat("de-DE", {style:"currency",currency:"EUR"}).format(product.price / 100)} inkl. MwSt., zzgl. Versand</p>
+    <form data-catalog-product={Astro.params.id} data-cart={base + "/shop/warenkorb/"} class="grid gap-4 rounded-2xl border border-gold/30 bg-white/5 p-5">
+      {product.fields.map(field => <label>{field.label}
+        {field.options ? <select class="mt-1 block w-full rounded bg-blue-950 p-3" name={field.key} required={field.required}><option value="">Bitte wählen</option>{field.options.map(value => <option>{value}</option>)}</select>
+        : <input class="mt-1 block w-full rounded bg-blue-950 p-3" name={field.key} type={field.type ?? "text"} maxlength={field.max} required={field.required} />}
+        {field.surcharge && <span class="text-sm text-gold"> + {new Intl.NumberFormat("de-DE", {style:"currency",currency:"EUR"}).format(field.surcharge / 100)}</span>}
+      </label>)}
+      <label>Stückzahl<input class="mt-1 block w-full rounded bg-blue-950 p-3" name="quantity" type="number" min="1" max="99" value="1" required /></label>
+      <button class="rounded-xl bg-gold p-3 font-semibold text-blue-950">In den Warenkorb</button>
+      <a data-cancel-edit hidden class="text-gold underline" href={base + "/shop/warenkorb/"}>Zurück zum Warenkorb</a>
+      <p data-edit-error hidden role="alert">Diese Position ist nicht mehr im Warenkorb. Gehen Sie zurück zum Warenkorb.</p>
+    </form>
+  </section>
+</MainLayout>
+<script>
+  import { readCart, writeCart } from "../../../data/checkoutDemo";
+  const form = document.querySelector<HTMLFormElement>("[data-catalog-product]");
+  const editId = new URLSearchParams(location.search).get("position");
+  if (form && editId) {
+    const line = readCart().find(item => item.id === editId && item.product === form.dataset.catalogProduct);
+    const button = form.querySelector("button")!;
+    form.querySelector<HTMLElement>("[data-cancel-edit]")!.hidden = false;
+    if (line) {
+      button.textContent = "Änderungen speichern";
+      for (const field of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")) {
+        field.value = field.name === "quantity" ? String(line.quantity) : line.options[field.name] ?? "";
+      }
+    } else {
+      button.disabled = true;
+      form.querySelector<HTMLElement>("[data-edit-error]")!.hidden = false;
+    }
+  }
+  form?.addEventListener("submit", event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const quantity = Number(data.get("quantity"));
+    data.delete("quantity");
+    const options = Object.fromEntries([...data].map(([key, value]) => [key, String(value).trim()]).filter(([, value]) => value));
+    const cart = readCart();
+    const position = { id: editId ?? crypto.randomUUID(), product: form.dataset.catalogProduct!, quantity, options };
+    if (editId && !cart.some(item => item.id === editId && item.product === position.product)) {
+      form.querySelector<HTMLElement>("[data-edit-error]")!.hidden = false;
+      return;
+    }
+    writeCart(editId ? cart.map(item => item.id === editId ? position : item) : [...cart, position]);
+    window.location.assign(form.dataset.cart!);
+  });
+</script>

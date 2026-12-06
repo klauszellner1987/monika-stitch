@@ -1,0 +1,29 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const demo = import.meta.env.PUBLIC_CHECKOUT_DEMO === "true";
+---
+<MainLayout title="Bestellinformationen – Monika Stitch">
+  <section class="mx-auto max-w-3xl space-y-6 px-4 py-12">
+    {demo ? <>
+      <a href={base + "/shop/warenkorb/"} class="text-gold">← Zurück zum Warenkorb</a>
+      <h1 class="text-4xl font-bold">Bestellinformationen</h1>
+      <p class="text-gold">Lokale Vorschau · Angaben vor dem Livegang prüfen und vervollständigen</p>
+      <section>
+        <h2 class="text-2xl font-bold">Lieferung und Zahlung</h2>
+        <p>Für die Vorschau ist Deutschland als Liefergebiet vorgesehen. Der Checkout zeigt Artikelpreise inklusive MwSt. sowie Versandkosten und Gesamtpreis. Als Zahlungsart ist Vorkasse per Banküberweisung vorgesehen.</p>
+        <p class="mt-2">Für Gürtel und Kuscheldecken beträgt die Lieferzeit 7 Werktage ab Zahlungseingang. Die Zahlung per Überweisung ist innerhalb von 14 Tagen zu leisten.</p>
+        <p class="mt-2">Die Versandkosten werden nach dem Gesamtgewicht einschließlich Verpackung berechnet. In der Testvorschau ist Deutschland auswählbar.</p>
+      </section>
+      <section>
+        <h2 class="text-2xl font-bold">Widerruf und Mängel</h2>
+        <p>Für Standardware sind Widerrufsbelehrung und Musterformular vorgesehen. Bei individuell bestickten Artikeln ist je Produkt zu prüfen, ob der gesetzliche Ausschluss für personalisierte Ware greift. Die gesetzlichen Mängelrechte gelten unabhängig davon.</p>
+        <p class="mt-2">Die elektronische Widerrufsfunktion für widerrufbare Bestellungen wird mit dem Bestellsystem eingerichtet.</p>
+      </section>
+      <section>
+        <h2 class="text-2xl font-bold">Anbieter und Datenschutz</h2>
+        <p>Die Angaben zum Anbieter stehen im <a class="text-gold underline" href={base + "/impressum/"}>Impressum</a>. Die <a class="text-gold underline" href={base + "/datenschutz/"}>Datenschutzerklärung</a> wird vor dem Start an die tatsächliche Bestellverarbeitung angepasst.</p>
+      </section>
+    </> : <a class="text-gold" href={base + "/shop/"}>Zum Shop</a>}
+  </section>
+</MainLayout>

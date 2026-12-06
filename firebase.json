@@ -1,0 +1,8 @@
+{
+  "hosting": {
+    "site": "monika-stitch-website",
+    "public": "dist",
+    "ignore": ["**/.*", "data-store.json", "settings.json", "content-assets.mjs", "content-modules.mjs"],
+    "predeploy": ["npm run test:checkout", "npm run build:production"]
+  }
+}

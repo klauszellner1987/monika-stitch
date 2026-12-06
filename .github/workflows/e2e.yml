@@ -1,5 +1,6 @@
 name: Website E2E
 on:
+  workflow_call:
   pull_request:
   push:
     branches: [main, layout-main, 'feature/**', 'fix/**']
@@ -20,6 +21,7 @@ jobs:
       - run: node tests/node_modules/playwright/cli.js install --with-deps chromium
       - run: npm run build
       - run: node tests/node_modules/playwright/cli.js test --config tests/playwright.config.mjs
+      - run: npm run test:checkout
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

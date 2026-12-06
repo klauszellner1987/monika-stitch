@@ -15,7 +15,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    uses: ./.github/workflows/e2e.yml
   build:
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

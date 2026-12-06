@@ -1,7 +1,9 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const demo = import.meta.env.PUBLIC_CHECKOUT_DEMO === "true";
 ---
+{demo ? <meta http-equiv="refresh" content={`0;url=${base}/shop/produkt/kuscheldecke/`} /> :
 <MainLayout title="Kuscheldecke konfigurieren – Monika Stitch">
   <section class="mx-auto max-w-5xl px-4 py-12 text-white">
     <a href={base + "/shop"} class="text-[#C9A96E] hover:underline">← Zurück zum Shop</a>
@@ -39,6 +41,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     </div>
   </section>
 </MainLayout>
+}
 <style>
   label { display:block; margin-bottom:.8rem; color:white; font-size:.875rem; }
   input,textarea { display:block; width:100%; margin-top:.35rem; padding:.65rem; border:1px solid #ffffff30; border-radius:.65rem; background:#14254a; color:white; }

@@ -1,5 +1,6 @@
 ---
 import { business } from "../../data/business";
+import { catalog } from "../../data/shopCatalog";
 import MainLayout from "../../layouts/MainLayout.astro";
 export function getStaticPaths() {
   return [
@@ -8,7 +9,9 @@ export function getStaticPaths() {
   ];
 }
 const { product, budo } = Astro.props;
+const productId = budo ? "budo" : "mawashi";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const demo = import.meta.env.PUBLIC_CHECKOUT_DEMO === "true";
 ---
 <MainLayout title={product + " – Monika Stitch"}>
   <section class="mx-auto max-w-5xl px-4 py-12 text-white">
@@ -30,17 +33,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
         <a href="#product-order" class="mt-5 inline-flex min-h-11 items-center rounded-xl bg-gold px-5 py-3 font-semibold text-blue-950">Gürtel auswählen</a>
       </div>
     </div>
-    <form id="product-order" novalidate data-email={business.email} data-product={product} data-budo={budo} class="mx-auto mt-8 grid max-w-3xl scroll-mt-24 gap-4 rounded-2xl border border-gold/30 bg-white/[0.04] p-6 md:mt-12 md:p-8">
+    <form id="product-order" novalidate data-demo={demo ? base + "/shop/warenkorb/" : undefined} data-email={business.email} data-product={product} data-budo={budo} class="mx-auto mt-8 grid max-w-3xl scroll-mt-24 gap-4 rounded-2xl border border-gold/30 bg-white/[0.04] p-6 md:mt-12 md:p-8">
         <h2 class="font-heading text-2xl font-bold">Gürtel konfigurieren</h2>
         <p class="rounded-xl bg-blue-950/40 p-4 text-white">{budo ? "10,00 € Grundpreis plus 8,00 € je Sticktext. Die Preise enthalten die gesetzliche Umsatzsteuer. Versand kommt hinzu." : "21,99 € pro Gürtel, inklusive gesetzlicher Umsatzsteuer. Versand kommt hinzu."}</p>
-        <h3 data-step-title tabindex="-1" class="font-heading text-xl font-bold">Schritt 1 von 3 · Gürtel auswählen</h3>
+        <h3 data-step-title tabindex="-1" class="font-heading text-xl font-bold">{demo ? "Farbe, Länge und Menge wählen" : "Schritt 1 von 3 · Gürtel auswählen"}</h3>
         <div data-panel="0">
           <div data-items class="grid gap-4"></div>
           <template>
             <fieldset class="mb-3 grid gap-3 rounded-xl border border-white/15 p-3 sm:grid-cols-3">
               <legend class="px-2 font-semibold"></legend>
-        <label>Farbe<select name="Farbe" required><option value="" disabled selected>Bitte wählen</option>{["Weiß","Orange","Blau","Gelb","Grün","Braun"].map(c => <option>{c}</option>)}</select></label>
-        <label>Länge<select name="Länge" required><option value="" disabled selected>Bitte wählen</option>{[200,220,240,260,280,300,320].map(n => <option>{n} cm</option>)}</select></label>
+        {catalog[productId].fields.filter(field => field.options).map(field => <label>{field.label}<select name={field.key} required><option value="" disabled selected>Bitte wählen</option>{field.options!.map(value => <option>{value}</option>)}</select></label>)}
         <label>Stückzahl<input name="Stückzahl" type="number" min="1" max="999" value="1" required /></label>
         {budo && <div class="grid gap-3 sm:col-span-3 sm:grid-cols-2"><label>Stick 1 (optional)<input name="Stick 1" maxlength="12" /></label><label>Stick 2 (optional)<input name="Stick 2" maxlength="12" /></label><p class="text-sm text-white/70 sm:col-span-2">Je Sticktext bis zu 12 Zeichen.</p></div>}
               <button type="button" data-remove class="min-h-11 text-left text-gold underline sm:col-span-3">Position entfernen</button>
@@ -67,7 +69,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
           <p class="text-sm text-white/75">Die unverbindliche Anfrage öffnet Ihr E-Mail-Programm. Wir bestätigen Preis, Versand und die Angaben zur Vorkasse per E-Mail.</p>
         </div>
         <div class="grid gap-2 sm:flex sm:flex-wrap">
-          <button type="submit" data-next class="min-h-11 rounded-xl bg-gold px-5 py-3 font-semibold text-blue-950">Weiter zu den Kontaktdaten</button>
+          <button type="submit" data-next class="min-h-11 rounded-xl bg-gold px-5 py-3 font-semibold text-blue-950">{demo ? "In den Warenkorb" : "Weiter zu den Kontaktdaten"}</button>
+          {demo && <a href={base + "/shop/warenkorb/"} class="inline-flex min-h-11 items-center px-4 text-gold">Warenkorb öffnen</a>}
           <button type="button" data-back hidden class="min-h-11 rounded-xl border border-white/30 px-5 py-3">Zurück</button>
         </div>
     </form>
@@ -77,6 +80,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   input,select { display:block; width:100%; margin-top:.35rem; padding:.65rem; border:1px solid #ffffff30; border-radius:.65rem; background:#14254a; color:white; }
 </style>
 <script>
+  import { readCart, writeCart } from "../../data/checkoutDemo";
   import { estimateShipping } from "../../data/beltShipping.mjs";
 
   const form = document.querySelector<HTMLFormElement>("#product-order");
@@ -176,6 +180,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       event.preventDefault();
       const invalid = fields(panels[step]).find(field => !field.checkValidity());
       if (invalid) { invalid.reportValidity(); return; }
+      if (form.dataset.demo) {
+        const lines = positions().map(row => {
+          const data = read(row);
+          return {
+            id: crypto.randomUUID(), product: form.dataset.budo === "true" ? "budo" as const : "mawashi" as const,
+            quantity: Number(data.Stückzahl),
+            options: Object.fromEntries(Object.entries(data).filter(([key, value]) => key !== "Stückzahl" && value)),
+          };
+        });
+        writeCart([...readCart(), ...lines]);
+        window.location.assign(form.dataset.demo);
+        return;
+      }
       if (step < 2) { step++; showStep(); return; }
       const { lines, details, shipping, subtotal } = summary();
       const product = form.dataset.product;

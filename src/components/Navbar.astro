@@ -1,6 +1,10 @@
 ---
+import CartLink from "./CartLink.astro";
 const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + "/";
 const currentPath = Astro.url.pathname;
+const demo = import.meta.env.PUBLIC_CHECKOUT_DEMO === "true";
+const cartPath = `${base}shop/warenkorb/`;
+const cartActive = currentPath.replace(/\/$/, "") === cartPath.slice(0, -1);
 
 const navLinks = [
   { label: "Startseite", href: `${base}home` },
@@ -42,9 +46,12 @@ const navLinks = [
             </a>
           );
         })}
+        {demo && <CartLink href={cartPath} current={cartActive} />}
       </div>
 
       <!-- Mobile menu button -->
+      <div class="flex items-center gap-1 md:hidden">
+      {demo && <CartLink href={cartPath} current={cartActive} />}
       <button id="mobile-menu-btn" class="md:hidden p-2 text-white/80 hover:text-gold transition-colors" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu">
         <svg id="menu-icon" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
@@ -53,6 +60,7 @@ const navLinks = [
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
         </svg>
       </button>
+      </div>
     </div>
   </div>
 
@@ -95,6 +103,21 @@ const navLinks = [
 </style>
 
 <script>
+  import { readCart } from "../data/checkoutDemo";
+
+  const cartLinks = document.querySelectorAll<HTMLElement>("[data-nav-cart]");
+  if (cartLinks.length) {
+    const updateCartCount = () => {
+      const count = readCart().reduce((sum, line) => sum + line.quantity, 0);
+      cartLinks.forEach(link => {
+        link.querySelector("[data-cart-count]")!.textContent = String(count);
+        link.setAttribute("aria-label", `Warenkorb, ${count} Artikel`);
+      });
+    };
+    updateCartCount();
+    window.addEventListener("pageshow", updateCartCount);
+    window.addEventListener("monika-cart-change", updateCartCount);
+  }
   const btn = document.getElementById("mobile-menu-btn");
   const menu = document.getElementById("mobile-menu");
   const menuIcon = document.getElementById("menu-icon");

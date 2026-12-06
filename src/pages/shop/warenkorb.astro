@@ -1,0 +1,187 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import { paymentMethods } from "../../data/shopCatalog";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const demo = import.meta.env.PUBLIC_CHECKOUT_DEMO === "true";
+---
+<MainLayout title="Warenkorb – Monika Stitch">
+  <section id="checkout-demo" class="mx-auto max-w-5xl px-4 py-10 md:py-16">
+    {demo ? <>
+      <a href={base + "/shop/"} class="text-gold">← Weiter einkaufen</a>
+      <p class="mt-6 text-xs font-semibold uppercase tracking-widest text-gold">Lokale Testvorschau · Vorkasse</p>
+      <h1 class="mt-2 text-4xl font-bold md:text-5xl" tabindex="-1" data-title>Warenkorb</h1>
+      <p class="mt-3 text-white/75">Liefergebiet Deutschland · Zahlung per Vorkasse (Banküberweisung)</p>
+      <p class="mt-2 text-sm text-white/75">Testvorschau ohne Vertragsabschluss. Bitte nur Testdaten verwenden.</p>
+      <ol aria-label="Bestellschritte" class="my-7 grid grid-cols-3 gap-2 text-sm sm:gap-4">
+        <li aria-current="step">1 · Warenkorb</li><li>2 · Lieferdaten</li><li>3 · Prüfen</li>
+      </ol>
+      <div class="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_17rem]">
+        <form class="min-w-0 rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-7">
+          <div data-panel="0">
+            <div data-lines class="divide-y divide-white/10"></div>
+            <a href={base + "/shop/"} class="mt-4 inline-block text-gold">Weitere Produkte auswählen</a>
+          </div>
+          <div data-panel="1" hidden>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <label>Vor- und Nachname<input name="Name" required autocomplete="name" maxlength="100" /></label>
+              <label>E-Mail-Adresse<input name="E-Mail" required type="email" autocomplete="email" maxlength="254" /></label>
+              <label class="sm:col-span-2">Straße und Hausnummer<input name="Straße" required autocomplete="street-address" maxlength="120" /></label>
+              <label>PLZ<input name="PLZ" required inputmode="numeric" pattern="[0-9]{5}" autocomplete="postal-code" /></label>
+              <label>Ort<input name="Ort" required autocomplete="address-level2" maxlength="100" /></label>
+            </div>
+            <p class="mt-4 text-sm text-white/75">Die Testvorschau berechnet Versand innerhalb Deutschlands.</p>
+          </div>
+          <div data-panel="2" hidden class="space-y-4">
+            <ul data-review class="space-y-2 break-words"></ul>
+            <div class="rounded-xl bg-white/5 p-4">
+              <h2 class="text-xl font-bold">Lieferadresse</h2>
+              <p data-address class="mt-2 whitespace-pre-line break-words text-white/75"></p>
+            </div>
+            <div class="space-y-2 rounded-xl border border-gold/30 p-4">
+              <p>Zahlungsart: {paymentMethods.bankTransfer.label}</p>
+              <p data-final-total class="font-semibold text-gold"></p>
+              <p class="text-sm text-white/75">Lieferzeit: 7 Werktage ab Zahlungseingang.</p>
+              <p class="text-sm text-white/75">Zahlung innerhalb von 14 Tagen.</p>
+              <a href={base + "/shop/bestellinformationen/"} class="inline-block text-gold underline">Versand, Zahlung und Widerruf</a>
+            </div>
+          </div>
+          <div data-panel="3" hidden class="space-y-3">
+            <p class="text-xl font-semibold text-gold" data-number></p>
+            <p data-bank-reference class="rounded-xl border border-gold/30 p-4"></p>
+            <p class="text-sm text-white/75">Kontoinhaberin: Monika Marklowski. Die IBAN wird bei echten Bestellungen in der Zahlungsbestätigung mitgeteilt.</p>
+            <p>So würde die Bestätigung nach einer Bestellung aussehen. In dieser Vorschau wurde keine echte Bestellung aufgegeben.</p>
+            <a href={base + "/shop/"} class="inline-block text-gold">Zurück zum Shop</a>
+          </div>
+          <div class="mt-6 flex flex-wrap gap-3" data-actions>
+            <button type="submit" class="primary" data-next>Weiter zu den Lieferdaten</button>
+            <button type="button" class="min-h-11 px-4 text-gold" data-back hidden>Zurück</button>
+          </div>
+        </form>
+        <aside class="space-y-3 rounded-2xl border border-gold/30 bg-white/5 p-5" data-totals>
+          <h2 class="text-xl font-bold">Deine Übersicht</h2>
+          <p data-subtotal></p><p data-shipping></p><p data-total class="border-t border-white/15 pt-3 font-semibold text-gold"></p>
+          <p class="text-sm text-white/65">Inkl. MwSt. · Versand in der Vorschau geschätzt</p>
+        </aside>
+      </div>
+    </> : <a href={base + "/shop/"}>Zum Shop</a>}
+  </section>
+</MainLayout>
+<style>
+  input { display:block; width:100%; min-height:44px; margin-top:.4rem; border:1px solid #ffffff36; border-radius:.65rem; background:#14254a; padding:.6rem; }
+  li[aria-current="step"] { color:#dfc58b; font-weight:700; }
+  ol li { border-top:2px solid #ffffff35; padding-top:.5rem; }
+  ol li[aria-current="step"] { border-color:#c9a96e; }
+  .primary { min-height:44px; border-radius:.75rem; background:#c9a96e; color:#12203b; padding:.65rem 1rem; font-weight:700; }
+  .primary:disabled { opacity:.5; }
+</style>
+<script>
+  import { readCart, writeCart, linePrice, cartShipping } from "../../data/checkoutDemo";
+  import { catalog } from "../../data/shopCatalog";
+  const root = document.querySelector<HTMLElement>("#checkout-demo");
+  const form = root?.querySelector("form");
+  if (root && form) {
+    form.noValidate = true;
+    let lines = readCart();
+    let step = 0;
+    const titles = ["Warenkorb", "Lieferdaten", "Bestellung prüfen", "Testbestellung abgeschlossen"];
+    const labels = ["Weiter zu den Lieferdaten", "Weiter zur Übersicht", "Zahlungspflichtig bestellen"];
+    const panels = [...form.querySelectorAll<HTMLElement>("[data-panel]")];
+    const next = form.querySelector<HTMLButtonElement>("[data-next]")!;
+    const back = form.querySelector<HTMLButtonElement>("[data-back]")!;
+    const title = root.querySelector<HTMLElement>("[data-title]")!;
+    const list = form.querySelector<HTMLElement>("[data-lines]")!;
+    const money = (cents: number) => new Intl.NumberFormat("de-DE", {style:"currency",currency:"EUR"}).format(cents / 100);
+    const name = (line: typeof lines[number]) => catalog[line.product].name;
+    const description = (line: typeof lines[number]) => Object.values(line.options).join(" · ");
+    const variant = (line: typeof lines[number]) => Object.values(line.options)[0] ?? "";
+
+    function render() {
+      panels.forEach((panel, index) => { panel.hidden = index !== step; });
+      root!.querySelectorAll("ol li").forEach((item, index) => {
+        if (index === step) item.setAttribute("aria-current", "step");
+        else item.removeAttribute("aria-current");
+      });
+      title.textContent = titles[step];
+      next.textContent = labels[step] ?? "";
+      back.hidden = step === 0;
+      form!.querySelector<HTMLElement>("[data-actions]")!.hidden = step === 3;
+      root!.querySelector<HTMLElement>("[data-totals]")!.hidden = step === 3;
+      const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+      const subtotal = lines.reduce((sum, line) => sum + linePrice(line), 0);
+      const shipping = cartShipping(lines);
+      root!.querySelector("[data-subtotal]")!.textContent = "Artikel: " + money(subtotal);
+      root!.querySelector("[data-shipping]")!.textContent = "Versand: " + (shipping != null ? money(shipping) : count ? "auf Anfrage" : "–");
+      root!.querySelector("[data-total]")!.textContent = shipping != null ? "Gesamt: " + money(subtotal + shipping) : "Gesamt: –";
+      next.disabled = shipping == null;
+      list.replaceChildren();
+      if (!lines.length) list.textContent = "Dein Warenkorb ist leer.";
+      for (const line of lines) {
+        const row = document.createElement("article");
+        row.className = "grid gap-2 py-4 sm:grid-cols-[minmax(0,1fr)_auto]";
+        const detail = document.createElement("div");
+        const heading = document.createElement("h2");
+        heading.className = "text-xl font-bold";
+        heading.textContent = name(line);
+        const meta = document.createElement("p");
+        meta.className = "break-words text-sm text-white/75";
+        meta.textContent = description(line);
+        detail.append(heading, meta);
+        const controls = document.createElement("div");
+        controls.className = "flex flex-wrap items-center gap-3";
+        const quantity = document.createElement("input");
+        quantity.type = "number"; quantity.min = "1"; quantity.max = "999"; quantity.value = String(line.quantity);
+        quantity.className = "w-20 rounded-lg border border-white/20 bg-blue-950 p-2";
+        quantity.setAttribute("aria-label", "Menge " + name(line) + " " + variant(line));
+        quantity.addEventListener("change", () => {
+          if (quantity.value && quantity.checkValidity()) line.quantity = quantity.valueAsNumber;
+          writeCart(lines); render();
+        });
+        const remove = document.createElement("button");
+        remove.type = "button"; remove.textContent = "Entfernen"; remove.className = "min-h-11 text-sm text-gold underline";
+        remove.setAttribute("aria-label", "Entfernen: " + name(line) + " " + variant(line));
+        remove.addEventListener("click", () => { lines = lines.filter(item => item.id !== line.id); writeCart(lines); render(); });
+        controls.append(quantity, document.createTextNode(money(linePrice(line))));
+        if (line.product === "kuscheldecke") {
+          const edit = document.createElement("a");
+          edit.href = "../produkt/kuscheldecke/?position=" + encodeURIComponent(line.id);
+          edit.textContent = "Ändern";
+          edit.className = "inline-flex min-h-11 items-center text-sm text-gold underline";
+          controls.append(edit);
+        }
+        controls.append(remove);
+        row.append(detail, controls); list.append(row);
+      }
+      if (step === 2) {
+        panels[2].querySelector("[data-final-total]")!.textContent =
+          shipping == null ? "Gesamtpreis noch offen" : "Gesamtpreis: " + money(subtotal + shipping) +
+            " inkl. MwSt. und " + money(shipping) + " Versand";
+        panels[2].querySelector("[data-review]")!.replaceChildren(...lines.map(line => {
+          const item = document.createElement("li");
+          item.textContent = line.quantity + " × " + name(line) + " · " + description(line) + " · " + money(linePrice(line));
+          return item;
+        }));
+        panels[2].querySelector("[data-address]")!.textContent =
+          [...new FormData(form!).values()].map(value => String(value).trim()).join("\n") + "\nDeutschland";
+      }
+    }
+
+    back.addEventListener("click", () => { if (step > 0) { step--; render(); title.focus(); } });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (next.disabled || step >= 3) return;
+      if (step === 1) {
+        const invalid = [...panels[1].querySelectorAll("input")].find(input => !input.checkValidity());
+        if (invalid) { invalid.reportValidity(); return; }
+      }
+      if (step === 2) {
+        const reference = "DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+        form.querySelector("[data-number]")!.textContent = "Test-Bestellnummer " + reference;
+        form.querySelector("[data-bank-reference]")!.textContent =
+          form.querySelector("[data-final-total]")!.textContent + " · Vorkasse · Verwendungszweck: " + reference;
+        lines = []; writeCart(lines); form.reset();
+      }
+      step++; render(); title.focus();
+    });
+    render();
+  }
+</script>

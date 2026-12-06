@@ -17,7 +17,8 @@ export default defineConfig({
   ],
   webServer: {
     cwd: '..',
-    command: 'npm run preview -- --host 127.0.0.1 --port 4321',
+    command: 'npm run preview -- --host 127.0.0.1 --port 4321' +
+      (process.env.PUBLIC_CHECKOUT_DEMO === 'true' ? ' --outDir checkout-test-dist' : ''),
     url: 'http://127.0.0.1:4321/monika-stitch/',
     reuseExistingServer: false,
   },
