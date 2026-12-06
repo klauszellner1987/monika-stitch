@@ -125,7 +125,13 @@ export default {
     const origin = request.headers.get("Origin");
     const headers = { "Cache-Control": "no-store", Vary: "Origin" };
     if (request.method === "GET" && new URL(request.url).pathname === "/health") {
-      return Response.json({ status: "ok" }, { headers });
+      try {
+        await env.DB.prepare("SELECT 1 FROM orders LIMIT 1").first();
+        await env.DB.prepare("SELECT 1 FROM order_mail LIMIT 1").first();
+        return Response.json({ status: "ok" }, { headers });
+      } catch {
+        return Response.json({ status: "unavailable" }, { status: 503, headers });
+      }
     }
     if (new URL(request.url).pathname !== "/orders") return Response.json({ error: "not_found" }, { status: 404, headers });
     if (!origin || origin !== env.CHECKOUT_ORIGIN) return Response.json({ error: "origin" }, { status: 403, headers });
