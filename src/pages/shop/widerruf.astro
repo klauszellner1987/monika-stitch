@@ -1,0 +1,49 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+const orderEndpoint = import.meta.env.PUBLIC_ORDER_ENDPOINT;
+const endpoint = orderEndpoint ? new URL("/withdrawals", orderEndpoint).href :
+  import.meta.env.PUBLIC_CHECKOUT_DEMO === "true" ? "https://checkout-test.invalid/withdrawals" : "";
+---
+<MainLayout title="Vertrag widerrufen – Monika Stitch">
+  <section class="mx-auto max-w-xl space-y-5 px-4 py-12">
+    <h1 class="text-4xl font-bold">Vertrag widerrufen</h1>
+    {endpoint ? (
+      <form data-endpoint={endpoint} id="withdrawal-form" class="grid gap-4">
+        <label>Vor- und Nachname<input class="block w-full rounded border p-2 text-black" name="name" autocomplete="name" maxlength="100" required /></label>
+        <label>Bestellnummer oder andere Angaben zur Bestellung. Bei einem Teilwiderruf bitte Artikel und Menge angeben.<textarea class="block w-full rounded border p-2 text-black" name="reference" maxlength="500" required></textarea></label>
+        <label>E-Mail für die Eingangsbestätigung<input class="block w-full rounded border p-2 text-black" name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+        <button class="min-h-11 rounded bg-gold px-4 font-semibold text-blue-950" type="submit">Widerruf bestätigen</button>
+        <p role="status" data-status></p>
+      </form>
+    ) : <p>Du kannst deinen Widerruf per E-Mail an <a class="underline" href="mailto:emexya@t-online.de">emexya@t-online.de</a> erklären.</p>}
+  </section>
+</MainLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>("#withdrawal-form");
+  if (form) {
+    let submission: { body: string; key: string } | undefined;
+    const button = form.querySelector("button")!;
+    const status = form.querySelector("[data-status]")!;
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const body = JSON.stringify(Object.fromEntries(new FormData(form)));
+      if (submission?.body !== body) submission = { body, key: crypto.randomUUID() };
+      button.disabled = true;
+      status.textContent = "Widerruf wird übermittelt …";
+      try {
+        const response = await fetch(form.dataset.endpoint!, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Idempotency-Key": submission.key },
+          body,
+        });
+        if (!response.ok) throw new Error("Withdrawal failed");
+        status.textContent = "Dein Widerruf ist eingegangen. Du erhältst eine Eingangsbestätigung per E-Mail.";
+        form.querySelectorAll("input, textarea").forEach(field => field.setAttribute("readonly", ""));
+      } catch {
+        status.textContent = "Der Eingang konnte nicht bestätigt werden. Bitte versuche es erneut oder widerrufe per E-Mail an emexya@t-online.de.";
+        button.disabled = false;
+      }
+    });
+  }
+</script>

@@ -52,6 +52,7 @@ const year = new Date().getFullYear();
       <p>&copy; {year} Monika Stitch. Alle Rechte vorbehalten.</p>
       <div class="flex gap-6">
         <a href={`${base}impressum`} class="hover:text-white/70 transition-colors">Impressum</a>
+        {import.meta.env.PUBLIC_ORDER_ENDPOINT && <a href={`${base}shop/widerruf/`} class="font-semibold underline">Vertrag widerrufen</a>}
         <a href={`${base}datenschutz`} class="hover:text-white/70 transition-colors">Datenschutz</a>
       </div>
     </div>

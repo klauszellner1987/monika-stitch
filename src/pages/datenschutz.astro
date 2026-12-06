@@ -20,7 +20,7 @@ import MainLayout from "../layouts/MainLayout.astro";
         </section>
         <section>
           <h2>Kontakt und Bestellanfragen per E-Mail</h2>
-          <p>Die Schaltflächen für Stick- und Bestellanfragen öffnen Ihr eigenes E-Mail-Programm. Die Website sendet Ihre Eingaben dabei nicht an uns. Wenn Sie die E-Mail absenden, verarbeiten wir Ihre Kontaktdaten, Angaben zur Anfrage und freiwillig mitgesandte Anhänge zur Bearbeitung. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO für vorvertragliche Maßnahmen und Verträge, sonst Art. 6 Abs. 1 lit. f DSGVO für die Beantwortung von Anfragen. Die Angaben sind freiwillig; ohne ausreichende Angaben können wir die Anfrage möglicherweise nicht bearbeiten.</p>
+          <p>Die Schaltflächen für Anfragen per E-Mail öffnen Ihr eigenes E-Mail-Programm. Die Website sendet Ihre Eingaben dabei nicht an uns. Wenn Sie die E-Mail absenden, verarbeiten wir Ihre Kontaktdaten, Angaben zur Anfrage und freiwillig mitgesandte Anhänge zur Bearbeitung. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO für vorvertragliche Maßnahmen und Verträge, sonst Art. 6 Abs. 1 lit. f DSGVO für die Beantwortung von Anfragen. Die Angaben sind freiwillig; ohne ausreichende Angaben können wir die Anfrage möglicherweise nicht bearbeiten.</p>
         </section>
         <section>
           <h2>WhatsApp</h2>
@@ -30,6 +30,12 @@ import MainLayout from "../layouts/MainLayout.astro";
           <h2>Bestellabwicklung und Speicherdauer</h2>
           <p>Kommt eine Bestellung zustande, verarbeiten wir die für Zahlung, Lieferung und Abrechnung benötigten Angaben zur Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO). Je nach Auftrag erhalten der beauftragte Versanddienstleister und die beteiligten Zahlungsinstitute die dafür erforderlichen Daten. Eine Onlinezahlung über die Website gibt es nicht. Anfrage- und Bestelldaten löschen wir, sobald sie für den jeweiligen Zweck nicht mehr erforderlich sind, sofern gesetzliche Aufbewahrungspflichten (Art. 6 Abs. 1 lit. c DSGVO) oder die Wahrung von Rechtsansprüchen eine längere Speicherung erfordern.</p>
         </section>
+        {import.meta.env.PUBLIC_ORDER_ENDPOINT && <section>
+          <h2>Onlinebestellungen und elektronischer Widerruf</h2>
+          <p>Für Onlinebestellungen verarbeiten wir Name, E-Mail-Adresse, Lieferanschrift, bestellte Artikel und eingegebene Personalisierungsdaten. Bei elektronischen Widerrufen verarbeiten wir Name, Angaben zur Bestellung, E-Mail-Adresse und den Eingangszeitpunkt. Wir verwenden diese Angaben zur Vertragsabwicklung und zur Erfüllung unserer gesetzlichen Pflichten (Art. 6 Abs. 1 lit. b und c DSGVO).</p>
+          <p>Für Verarbeitung und Speicherung setzen wir Cloudflare Workers und D1 von Cloudflare, Inc. ein. Bestellmails und Eingangsbestätigungen versenden wir über Resend, Inc. Beide Anbieter haben ihren Sitz in den USA. Hinweise zur Datenverarbeitung und zu den Garantien für internationale Übermittlungen sind in den Datenschutzinformationen der Anbieter verfügbar.</p>
+          <p><a href="https://www.cloudflare.com/cloudflare-customer-dpa/">Cloudflare</a> · <a href="https://resend.com/legal/dpa">Resend</a></p>
+        </section>}
         <section>
           <h2>Ihre Rechte</h2>
           <p>Unter den gesetzlichen Voraussetzungen haben Sie das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit (Art. 15–20 DSGVO). Gegen die Verarbeitung auf Basis berechtigter Interessen können Sie aus Gründen Ihrer besonderen Situation Widerspruch einlegen (Art. 21 DSGVO). Sie können sich bei einer Datenschutzaufsichtsbehörde beschweren, etwa beim <a href="https://www.lda.bayern.de/" rel="noreferrer">Bayerischen Landesamt für Datenschutzaufsicht</a>.</p>
