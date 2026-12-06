@@ -1,7 +1,8 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
 const orderEndpoint = import.meta.env.PUBLIC_ORDER_ENDPOINT;
-const endpoint = orderEndpoint ? new URL("/withdrawals", orderEndpoint).href : "";
+const endpoint = orderEndpoint ? new URL("/withdrawals", orderEndpoint).href :
+  import.meta.env.PUBLIC_CHECKOUT_DEMO === "true" ? "https://checkout-test.invalid/withdrawals" : "";
 ---
 <MainLayout title="Vertrag widerrufen – Monika Stitch">
   <section class="mx-auto max-w-xl space-y-5 px-4 py-12">
