@@ -2,7 +2,7 @@
 import MainLayout from "../../../layouts/MainLayout.astro";
 import { catalog } from "../../../data/shopCatalog";
 export function getStaticPaths() {
-  return import.meta.env.PUBLIC_CHECKOUT_DEMO === "true"
+  return (import.meta.env.PUBLIC_CHECKOUT_DEMO === "true" || Boolean(import.meta.env.PUBLIC_ORDER_ENDPOINT))
     ? Object.entries(catalog).map(([id, product]) => ({ params: { id }, props: { product } }))
     : [];
 }

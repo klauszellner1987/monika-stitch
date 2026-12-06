@@ -1,17 +1,18 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
 import { paymentMethods } from "../../data/shopCatalog";
+const endpoint = import.meta.env.PUBLIC_ORDER_ENDPOINT;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-const demo = import.meta.env.PUBLIC_CHECKOUT_DEMO === "true";
+const demo = (import.meta.env.PUBLIC_CHECKOUT_DEMO === "true" || Boolean(import.meta.env.PUBLIC_ORDER_ENDPOINT));
 ---
 <MainLayout title="Warenkorb – Monika Stitch">
-  <section id="checkout-demo" class="mx-auto max-w-5xl px-4 py-10 md:py-16">
+  <section id="checkout-demo" data-endpoint={endpoint} class="mx-auto max-w-5xl px-4 py-10 md:py-16">
     {demo ? <>
       <a href={base + "/shop/"} class="text-gold">← Weiter einkaufen</a>
-      <p class="mt-6 text-xs font-semibold uppercase tracking-widest text-gold">Lokale Testvorschau · Vorkasse</p>
+      <p class="mt-6 text-xs font-semibold uppercase tracking-widest text-gold">{endpoint ? "Vorkasse" : "Lokale Testvorschau · Vorkasse"}</p>
       <h1 class="mt-2 text-4xl font-bold md:text-5xl" tabindex="-1" data-title>Warenkorb</h1>
       <p class="mt-3 text-white/75">Liefergebiet Deutschland · Zahlung per Vorkasse (Banküberweisung)</p>
-      <p class="mt-2 text-sm text-white/75">Testvorschau ohne Vertragsabschluss. Bitte nur Testdaten verwenden.</p>
+      {!endpoint && <p class="mt-2 text-sm text-white/75">Testvorschau ohne Vertragsabschluss. Bitte nur Testdaten verwenden.</p>}
       <ol aria-label="Bestellschritte" class="my-7 grid grid-cols-3 gap-2 text-sm sm:gap-4">
         <li aria-current="step">1 · Warenkorb</li><li>2 · Lieferdaten</li><li>3 · Prüfen</li>
       </ol>
@@ -29,7 +30,7 @@ const demo = import.meta.env.PUBLIC_CHECKOUT_DEMO === "true";
               <label>PLZ<input name="PLZ" required inputmode="numeric" pattern="[0-9]{5}" autocomplete="postal-code" /></label>
               <label>Ort<input name="Ort" required autocomplete="address-level2" maxlength="100" /></label>
             </div>
-            <p class="mt-4 text-sm text-white/75">Die Testvorschau berechnet Versand innerhalb Deutschlands.</p>
+            <p class="mt-4 text-sm text-white/75">Der Versand erfolgt innerhalb Deutschlands.</p>
           </div>
           <div data-panel="2" hidden class="space-y-4">
             <ul data-review class="space-y-2 break-words"></ul>
@@ -49,9 +50,10 @@ const demo = import.meta.env.PUBLIC_CHECKOUT_DEMO === "true";
             <p class="text-xl font-semibold text-gold" data-number></p>
             <p data-bank-reference class="rounded-xl border border-gold/30 p-4"></p>
             <p class="text-sm text-white/75">Kontoinhaberin: Monika Marklowski. Die IBAN wird bei echten Bestellungen in der Zahlungsbestätigung mitgeteilt.</p>
-            <p>So würde die Bestätigung nach einer Bestellung aussehen. In dieser Vorschau wurde keine echte Bestellung aufgegeben.</p>
+            <p>{endpoint ? "Deine Bestellung wurde gespeichert." : "So würde die Bestätigung nach einer Bestellung aussehen. In dieser Vorschau wurde keine echte Bestellung aufgegeben."}</p>
             <a href={base + "/shop/"} class="inline-block text-gold">Zurück zum Shop</a>
           </div>
+          <p data-order-error role="alert" class="mt-4 text-red-200" hidden></p>
           <div class="mt-6 flex flex-wrap gap-3" data-actions>
             <button type="submit" class="primary" data-next>Weiter zu den Lieferdaten</button>
             <button type="button" class="min-h-11 px-4 text-gold" data-back hidden>Zurück</button>
@@ -60,7 +62,7 @@ const demo = import.meta.env.PUBLIC_CHECKOUT_DEMO === "true";
         <aside class="space-y-3 rounded-2xl border border-gold/30 bg-white/5 p-5" data-totals>
           <h2 class="text-xl font-bold">Deine Übersicht</h2>
           <p data-subtotal></p><p data-shipping></p><p data-total class="border-t border-white/15 pt-3 font-semibold text-gold"></p>
-          <p class="text-sm text-white/65">Inkl. MwSt. · Versand in der Vorschau geschätzt</p>
+          <p class="text-sm text-white/65">{endpoint ? "Inkl. MwSt." : "Inkl. MwSt. · Versand in der Vorschau geschätzt"}</p>
         </aside>
       </div>
     </> : <a href={base + "/shop/"}>Zum Shop</a>}
@@ -83,7 +85,10 @@ const demo = import.meta.env.PUBLIC_CHECKOUT_DEMO === "true";
     form.noValidate = true;
     let lines = readCart();
     let step = 0;
-    const titles = ["Warenkorb", "Lieferdaten", "Bestellung prüfen", "Testbestellung abgeschlossen"];
+    const endpoint = root.dataset.endpoint;
+    const error = form.querySelector<HTMLElement>("[data-order-error]")!;
+    let pendingOrder: { payload: string; key: string } | undefined;
+    const titles = ["Warenkorb", "Lieferdaten", "Bestellung prüfen", endpoint ? "Bestellung abgeschlossen" : "Testbestellung abgeschlossen"];
     const labels = ["Weiter zu den Lieferdaten", "Weiter zur Übersicht", "Zahlungspflichtig bestellen"];
     const panels = [...form.querySelectorAll<HTMLElement>("[data-panel]")];
     const next = form.querySelector<HTMLButtonElement>("[data-next]")!;
@@ -166,7 +171,7 @@ const demo = import.meta.env.PUBLIC_CHECKOUT_DEMO === "true";
     }
 
     back.addEventListener("click", () => { if (step > 0) { step--; render(); title.focus(); } });
-    form.addEventListener("submit", event => {
+    form.addEventListener("submit", async event => {
       event.preventDefault();
       if (next.disabled || step >= 3) return;
       if (step === 1) {
@@ -174,8 +179,36 @@ const demo = import.meta.env.PUBLIC_CHECKOUT_DEMO === "true";
         if (invalid) { invalid.reportValidity(); return; }
       }
       if (step === 2) {
-        const reference = "DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase();
-        form.querySelector("[data-number]")!.textContent = "Test-Bestellnummer " + reference;
+        let reference = "DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+        if (endpoint) {
+          const shipping = cartShipping(lines);
+          if (shipping == null) return;
+          const expectedTotal = lines.reduce((sum, line) => sum + linePrice(line), shipping);
+          const payload = JSON.stringify({ lines, address: Object.fromEntries(new FormData(form)), expectedTotal });
+          if (pendingOrder?.payload !== payload) pendingOrder = { payload, key: crypto.randomUUID() };
+          next.disabled = true;
+          back.disabled = true;
+          error.hidden = true;
+          try {
+            const response = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Idempotency-Key": pendingOrder.key },
+              body: payload,
+            });
+            if (!response.ok) throw new Error("Order submission failed");
+            const saved = await response.json();
+            if (typeof saved.reference !== "string") throw new Error("Missing order reference");
+            reference = saved.reference;
+          } catch {
+            error.textContent = "Die Bestellung konnte nicht bestätigt werden. Bitte versuche es mit denselben Daten erneut.";
+            error.hidden = false;
+            return;
+          } finally {
+            next.disabled = false;
+            back.disabled = false;
+          }
+        }
+        form.querySelector("[data-number]")!.textContent = (endpoint ? "Bestellnummer " : "Test-Bestellnummer ") + reference;
         form.querySelector("[data-bank-reference]")!.textContent =
           form.querySelector("[data-final-total]")!.textContent + " · Vorkasse · Verwendungszweck: " + reference;
         lines = []; writeCart(lines); form.reset();
