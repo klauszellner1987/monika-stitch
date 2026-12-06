@@ -5,6 +5,7 @@ type Statement = {
   bind(...values: string[]): Statement;
   first<T>(): Promise<T | null>;
   run(): Promise<unknown>;
+  all<T>(): Promise<{ results: T[] }>;
 };
 
 type Env = {
@@ -87,7 +88,7 @@ async function notify(env: Env, id: string, order: NonNullable<ReturnType<typeof
   ];
   for (const { kind, ...message } of messages) {
     try {
-      const status = await env.DB.prepare("SELECT sent_at FROM order_mail WHERE order_id = ? AND kind = ?").bind(id, kind).first<{ sent_at: string | null }>();
+      const status = await env.DB.prepare("SELECT sent_at FROM order_mail WHERE order_id = ? AND kind = ? AND EXISTS (SELECT 1 FROM orders WHERE id = order_mail.order_id AND created_at > datetime('now', '-23 hours'))").bind(id, kind).first<{ sent_at: string | null }>();
       if (!status || status.sent_at) continue;
       const result = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -109,6 +110,17 @@ async function notify(env: Env, id: string, order: NonNullable<ReturnType<typeof
 }
 
 export default {
+  async scheduled(_event: unknown, env: Env): Promise<void> {
+    if (env.ORDERS_ENABLED !== "true" || !env.RESEND_API_KEY || !env.PAYMENT_IBAN) return;
+    const pending = await env.DB.prepare(
+      "SELECT id, payload FROM orders WHERE created_at > datetime('now', '-23 hours') AND EXISTS (SELECT 1 FROM order_mail WHERE order_id = orders.id AND sent_at IS NULL) ORDER BY created_at LIMIT 20"
+    ).all<{ id: string; payload: string }>();
+    for (const { id, payload } of pending.results) {
+      await notify(env, id, JSON.parse(payload));
+    }
+  },
+
+
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get("Origin");
     const headers = { "Cache-Control": "no-store", Vary: "Origin" };
