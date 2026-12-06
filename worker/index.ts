@@ -1,3 +1,5 @@
+import { withdrawalForm, withdrawalTerms } from "../src/data/withdrawal";
+import type { Withdrawal } from "./withdrawals";
 import { catalog } from "../src/data/shopCatalog";
 import { estimateShippingByWeight } from "../src/data/beltShipping.mjs";
 
@@ -76,7 +78,7 @@ async function notify(env: Env, id: string, order: NonNullable<ReturnType<typeof
     {
       to: order.address["E-Mail"],
       subject: `Bestellbestätigung ${reference}`,
-      text: `Hallo ${order.address.Name},\n\nvielen Dank für deine Bestellung.\n\n${summary}\n${totals}\n\nBitte überweise den Gesamtbetrag innerhalb von 14 Tagen.\nKontoinhaberin: Monika Marklowski\nIBAN: ${env.PAYMENT_IBAN}\nVerwendungszweck: ${reference}\nLieferzeit: 7 Werktage ab Zahlungseingang.`,
+      text: `Hallo ${order.address.Name},\n\nvielen Dank für deine Bestellung.\n\n${summary}\n${totals}\n\nBitte überweise den Gesamtbetrag innerhalb von 14 Tagen.\nKontoinhaberin: Monika Marklowski\nIBAN: ${env.PAYMENT_IBAN}\nVerwendungszweck: ${reference}\nLieferzeit: 7 Werktage ab Zahlungseingang.\n\n${withdrawalTerms.join("\n\n")}\n\nMusterformular:\n${withdrawalForm.join("\n")}\n\nWiderrufsfunktion: https://monika-stitch.de/shop/widerruf/`,
       kind: "customer",
     },
     {
@@ -109,9 +111,69 @@ async function notify(env: Env, id: string, order: NonNullable<ReturnType<typeof
   }
 }
 
+async function notifyWithdrawal(env: Env, row: Withdrawal) {
+  const date = new Intl.DateTimeFormat("de-DE", {
+    dateStyle: "long", timeStyle: "long", timeZone: "Europe/Berlin",
+  }).format(new Date(row.received_at));
+  const content = `Widerruf eingegangen am ${date}\nName: ${row.name}\nVertrag oder widerrufener Teil: ${row.reference}\nE-Mail: ${row.email}`;
+  for (const kind of ["customer", "merchant"] as const) {
+    const column = kind === "customer" ? "customer_sent_at" : "merchant_sent_at";
+    if (row[column]) continue;
+    try {
+      const result = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": `withdrawal/${row.id}/${kind}`,
+        },
+        body: JSON.stringify({
+          to: kind === "customer" ? row.email : merchant,
+          from: "Monika Stitch <bestellung@mail.monika-stitch.de>",
+          reply_to: merchant,
+          subject: kind === "customer" ? "Eingangsbestätigung deines Widerrufs" : "Widerruf eingegangen",
+          text: content,
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (result.ok) await env.DB.prepare(`UPDATE withdrawals SET ${column} = CURRENT_TIMESTAMP WHERE id = ?`).bind(row.id).run();
+    } catch {
+      // The scheduled job retries the pending confirmation.
+    }
+  }
+}
+
+async function submitWithdrawal(env: Env, id: string, input: unknown, headers: HeadersInit) {
+  if (!isRecord(input)) return Response.json({ error: "withdrawal" }, { status: 422, headers });
+  const { name, reference, email } = input;
+  if (typeof name !== "string" || !name.trim() || name.length > 100 ||
+      typeof reference !== "string" || !reference.trim() || reference.length > 500 ||
+      typeof email !== "string" || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return Response.json({ error: "withdrawal" }, { status: 422, headers });
+  }
+  try {
+    await env.DB.prepare("INSERT INTO withdrawals (id, name, reference, email) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING")
+      .bind(id, name.trim(), reference.trim(), email).run();
+    const row = await env.DB.prepare("SELECT * FROM withdrawals WHERE id = ?").bind(id).first<Withdrawal>();
+    if (!row) return Response.json({ error: "storage" }, { status: 503, headers });
+    if (row.name !== name.trim() || row.reference !== reference.trim() || row.email !== email) {
+      return Response.json({ error: "idempotency_conflict" }, { status: 409, headers });
+    }
+    await notifyWithdrawal(env, row);
+    return Response.json({ receivedAt: row.received_at }, { headers });
+  } catch {
+    return Response.json({ error: "storage" }, { status: 503, headers });
+  }
+}
+
 export default {
   async scheduled(_event: unknown, env: Env): Promise<void> {
-    if (env.ORDERS_ENABLED !== "true" || !env.RESEND_API_KEY || !env.PAYMENT_IBAN) return;
+    if (!env.RESEND_API_KEY) return;
+    const withdrawals = await env.DB.prepare(
+      "SELECT * FROM withdrawals WHERE received_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-23 hours') AND (customer_sent_at IS NULL OR merchant_sent_at IS NULL) ORDER BY received_at LIMIT 20"
+    ).all<Withdrawal>();
+    for (const row of withdrawals.results) await notifyWithdrawal(env, row);
+    if (env.ORDERS_ENABLED !== "true" || !env.PAYMENT_IBAN) return;
     const pending = await env.DB.prepare(
       "SELECT id, payload FROM orders WHERE created_at > datetime('now', '-23 hours') AND EXISTS (SELECT 1 FROM order_mail WHERE order_id = orders.id AND sent_at IS NULL) ORDER BY created_at LIMIT 20"
     ).all<{ id: string; payload: string }>();
@@ -133,12 +195,13 @@ export default {
         return Response.json({ status: "unavailable" }, { status: 503, headers });
       }
     }
-    if (new URL(request.url).pathname !== "/orders") return Response.json({ error: "not_found" }, { status: 404, headers });
+    const path = new URL(request.url).pathname;
+    if (path !== "/orders" && path !== "/withdrawals") return Response.json({ error: "not_found" }, { status: 404, headers });
     if (!origin || origin !== env.CHECKOUT_ORIGIN) return Response.json({ error: "origin" }, { status: 403, headers });
     const cors = { ...headers, "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Idempotency-Key" };
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (request.method !== "POST") return Response.json({ error: "method" }, { status: 405, headers: cors });
-    if (env.ORDERS_ENABLED !== "true" || !env.RESEND_API_KEY || !env.PAYMENT_IBAN) {
+    if (!env.RESEND_API_KEY || (path === "/orders" && (env.ORDERS_ENABLED !== "true" || !env.PAYMENT_IBAN))) {
       return Response.json({ error: "orders_disabled" }, { status: 503, headers: cors });
     }
     const id = request.headers.get("Idempotency-Key");
@@ -146,12 +209,14 @@ export default {
 
     const body = await request.text();
     if (body.length > 64_000) return Response.json({ error: "size" }, { status: 413, headers: cors });
-    let order;
+    let input: unknown;
     try {
-      order = validateOrder(JSON.parse(body));
+      input = JSON.parse(body);
     } catch {
       return Response.json({ error: "json" }, { status: 400, headers: cors });
     }
+    if (path === "/withdrawals") return submitWithdrawal(env, id, input, cors);
+    const order = validateOrder(input);
     if (!order) return Response.json({ error: "order" }, { status: 422, headers: cors });
     const payload = JSON.stringify(order);
     try {
